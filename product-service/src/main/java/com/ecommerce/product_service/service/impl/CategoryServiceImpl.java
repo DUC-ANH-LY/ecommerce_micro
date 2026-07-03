@@ -25,7 +25,6 @@ public class CategoryServiceImpl implements CategoryService {
                 .description(categoryRequest.getDescription())
                 .build();
         category = categoryRepository.save(category);
-        syncSingleCategoryToElasticsearch(category);
         return category;
     }
 
@@ -46,7 +45,6 @@ public class CategoryServiceImpl implements CategoryService {
         existingCategory.setName(categoryRequest.getName());
         existingCategory.setDescription(categoryRequest.getDescription());
         existingCategory = categoryRepository.save(existingCategory);
-        syncSingleCategoryToElasticsearch(existingCategory);
         return existingCategory;
     }
 
@@ -54,29 +52,12 @@ public class CategoryServiceImpl implements CategoryService {
     public void deleteCategory(String id) {
         Category existingCategory = getCategoryById(id);
         categoryRepository.delete(existingCategory);
-        categorySearchRepository.deleteById(id);
     }
 
     @Override
     public void syncToElasticsearch() {
-        List<Category> categories = categoryRepository.findAll();
-        List<CategoryDocument> docs = categories.stream().map(c -> 
-            CategoryDocument.builder()
-                .id(c.getId())
-                .name(c.getName())
-                .description(c.getDescription())
-                .build()
-        ).toList();
-        categorySearchRepository.saveAll(docs);
-        System.out.println("Synced " + docs.size() + " categories to Elasticsearch");
+        System.out.println("syncToElasticsearch is now handled by Debezium CDC and Elasticsearch Sink Connector.");
     }
 
-    private void syncSingleCategoryToElasticsearch(Category c) {
-        CategoryDocument doc = CategoryDocument.builder()
-                .id(c.getId())
-                .name(c.getName())
-                .description(c.getDescription())
-                .build();
-        categorySearchRepository.save(doc);
-    }
+
 }
