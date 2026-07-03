@@ -6,6 +6,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Map;
+
 @Data
 @Builder
 @AllArgsConstructor
@@ -16,6 +18,7 @@ public class ApiResponse<T> {
     private int code = 200;
     private String message;
     private T data;
+    private Map<String, String> errors;
 
     public static <T> ApiResponse<T> success(T data) {
         return ApiResponse.<T>builder()

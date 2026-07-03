@@ -6,6 +6,7 @@ import com.ecommerce.product_service.dto.response.CategoryResponse;
 import com.ecommerce.product_service.service.CategoryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,7 +23,7 @@ public class CategoryController {
 
     @PostMapping
     @Operation(summary = "Create a new category", description = "Adds a new category to the database")
-    public ApiResponse<CategoryResponse> createCategory(@RequestBody CategoryRequest categoryRequest) {
+    public ApiResponse<CategoryResponse> createCategory(@Valid @RequestBody CategoryRequest categoryRequest) {
         return ApiResponse.success(CategoryResponse.fromEntity(categoryService.createCategory(categoryRequest)));
     }
 
@@ -43,7 +44,7 @@ public class CategoryController {
 
     @PutMapping("/{id}")
     @Operation(summary = "Update a category", description = "Updates an existing category's name or description")
-    public ApiResponse<CategoryResponse> updateCategory(@PathVariable String id, @RequestBody CategoryRequest categoryRequest) {
+    public ApiResponse<CategoryResponse> updateCategory(@PathVariable String id, @Valid @RequestBody CategoryRequest categoryRequest) {
         return ApiResponse.success(CategoryResponse.fromEntity(categoryService.updateCategory(id, categoryRequest)));
     }
 

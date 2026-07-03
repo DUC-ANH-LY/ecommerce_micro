@@ -7,6 +7,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
@@ -33,25 +36,22 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(value = MethodArgumentNotValidException.class)
     public ResponseEntity<ApiResponse<Object>> handlingValidation(MethodArgumentNotValidException exception) {
         log.error("Validation Exception: ", exception);
-        String enumKey = exception.getFieldError() != null ? exception.getFieldError().getDefaultMessage() : null;
-        ErrorCode errorCode = ErrorCode.VALIDATION_ERROR;
-        if (enumKey != null) {
-            try {
-                errorCode = ErrorCode.valueOf(enumKey);
-            } catch (IllegalArgumentException e) {
-                // keep default validation error
-                apiResponseWithMessage(errorCode, enumKey);
-                return ResponseEntity.status(errorCode.getStatusCode()).body(apiResponseWithMessage(errorCode, enumKey));
-            }
-        }
         
-        return ResponseEntity.status(errorCode.getStatusCode()).body(apiResponseWithMessage(errorCode, errorCode.getMessage()));
-    }
-
-    private ApiResponse<Object> apiResponseWithMessage(ErrorCode errorCode, String message) {
-        ApiResponse<Object> apiResponse = new ApiResponse<>();
-        apiResponse.setCode(errorCode.getCode());
-        apiResponse.setMessage(message);
-        return apiResponse;
+        Map<String, String> errors = new HashMap<>();
+        exception.getBindingResult().getFieldErrors().forEach(error -> {
+            errors.put(error.getField(), error.getDefaultMessage());
+        });
+        exception.getBindingResult().getGlobalErrors().forEach(error -> {
+            errors.put(error.getObjectName(), error.getDefaultMessage());
+        });
+        
+        ErrorCode errorCode = ErrorCode.VALIDATION_ERROR;
+        ApiResponse<Object> apiResponse = ApiResponse.builder()
+                .code(errorCode.getCode())
+                .message("Validation failed")
+                .errors(errors)
+                .build();
+        
+        return ResponseEntity.status(errorCode.getStatusCode()).body(apiResponse);
     }
 }
