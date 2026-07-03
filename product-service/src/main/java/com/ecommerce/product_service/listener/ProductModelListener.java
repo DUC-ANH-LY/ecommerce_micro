@@ -1,0 +1,23 @@
+package com.ecommerce.product_service.listener;
+
+import com.ecommerce.product_service.entity.Product;
+import com.ecommerce.product_service.service.SequenceGeneratorService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.mongodb.core.mapping.event.AbstractMongoEventListener;
+import org.springframework.data.mongodb.core.mapping.event.BeforeConvertEvent;
+import org.springframework.stereotype.Component;
+
+@Component
+@RequiredArgsConstructor
+public class ProductModelListener extends AbstractMongoEventListener<Product> {
+
+    private final SequenceGeneratorService sequenceGenerator;
+
+    @Override
+    public void onBeforeConvert(BeforeConvertEvent<Product> event) {
+        if (event.getSource().getId() == null || event.getSource().getId().trim().isEmpty()) {
+            long seq = sequenceGenerator.generateSequence(Product.class.getSimpleName() + "_sequence");
+            event.getSource().setId(String.format("prod%016d", seq));
+        }
+    }
+}

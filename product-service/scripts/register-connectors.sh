@@ -55,7 +55,7 @@ curl -i -X POST -H "Accept:application/json" -H "Content-Type:application/json" 
     "document.id.strategy": "io.confluent.connect.elasticsearch.key.StringKeyDocumentIdStrategy",
 
     "errors.tolerance": "all",
-    "errors.deadletterqueue.topic.name": "errors.elasticsearch.sink",
+    "errors.deadletterqueue.topic.name": "kafka-cdc-error",
     "errors.deadletterqueue.topic.replication.factor": "1",
     "errors.deadletterqueue.context.headers.enable": "true",
     "errors.log.enable": "true",
@@ -63,9 +63,13 @@ curl -i -X POST -H "Accept:application/json" -H "Content-Type:application/json" 
     "errors.retry.timeout": "60000",
     "errors.retry.delay.max.ms": "5000",
 
-    "transforms": "extractKey",
+    "transforms": "extractKey,renameId,dropClass",
     "transforms.extractKey.type": "org.apache.kafka.connect.transforms.ExtractField$Key",
-    "transforms.extractKey.field": "id"
+    "transforms.extractKey.field": "id",
+    "transforms.renameId.type": "org.apache.kafka.connect.transforms.ReplaceField$Value",
+    "transforms.renameId.renames": "_id:id",
+    "transforms.dropClass.type": "org.apache.kafka.connect.transforms.ReplaceField$Value",
+    "transforms.dropClass.exclude": "_class"
   }
 }'
 
