@@ -31,7 +31,7 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public Category getCategoryById(String id) {
         return categoryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Category not found with id: " + id));
+                .orElseThrow(() -> new com.ecommerce.product_service.exception.AppException(com.ecommerce.product_service.exception.ErrorCode.CATEGORY_NOT_FOUND));
     }
 
     @Override

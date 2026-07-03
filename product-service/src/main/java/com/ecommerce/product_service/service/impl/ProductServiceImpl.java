@@ -141,7 +141,7 @@ public class ProductServiceImpl implements ProductService {
         return productRepository.findById(id)
                 .orElseThrow(() -> {
                     log.error("Product not found with id: {}", id);
-                    return new RuntimeException("Product not found with id: " + id);
+                    return new com.ecommerce.product_service.exception.AppException(com.ecommerce.product_service.exception.ErrorCode.PRODUCT_NOT_FOUND);
                 });
     }
 
