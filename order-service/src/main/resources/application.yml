@@ -1,9 +1,18 @@
 spring:
   application:
     name: order-service
-  data:
-    mongodb:
-      uri: mongodb://localhost:27017/order_db
+  datasource:
+    url: jdbc:mysql://localhost:3307/order_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+    username: user
+    password: password
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
 
 server:
   port: 8085

@@ -72,12 +72,16 @@ public class OrderServiceImpl implements OrderService {
     Order order =
         Order.builder()
             .customerId(request.getCustomerId())
-            .items(orderItems)
             .totalAmount(totalAmount)
             .status(OrderStatus.COMPLETED)
             .createdAt(LocalDateTime.now())
             .updatedAt(LocalDateTime.now())
             .build();
+
+    for (OrderItem item : orderItems) {
+      item.setOrder(order);
+    }
+    order.setItems(orderItems);
 
     return orderRepository.save(order);
   }

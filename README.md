@@ -72,3 +72,54 @@ When you commit, files are automatically formatted using `lint-staged`:
   - Manual apply: `cd product-service && ./gradlew spotlessApply`
 - **Other Files** (Markdown, JSON, YAML, JavaScript, Lua): Formatted using **Prettier**.
   - Manual format: `npx prettier --write .`
+
+## Running the Microservices
+
+You can start both `product-service` and `order-service` (and optionally their required Docker infrastructure) concurrently using the provided startup script.
+
+### Prerequisites
+
+Make sure you have Docker installed and running on your machine.
+
+### Method 1: Using npm
+
+At the root of the project, run:
+
+```bash
+npm start
+```
+
+### Method 2: Running the shell script directly
+
+At the root of the project, run:
+
+```bash
+./start-services.sh
+```
+
+### What the script does:
+
+1. Checks if the backend dependencies (MongoDB on port `27017` and MySQL on port `3306`) are running.
+2. If not, prompts you to start them automatically using `docker compose` (`docker/docker-compose.yml`) and waits until MongoDB and MySQL are healthy.
+3. Spawns both the **Product Service** (Port 8080) and **Order Service** (Port 8085) concurrently in the background using `./gradlew bootRun`.
+4. Handles clean termination: pressing `Ctrl+C` will gracefully shut down both services.
+
+## API Documentation & Testing
+
+### Swagger OpenAPI UI
+
+Each microservice is equipped with Swagger UI for API documentation and interactive testing:
+
+- **Product Service**: [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html)
+- **Order Service**: [http://localhost:8085/swagger-ui/index.html](http://localhost:8085/swagger-ui/index.html)
+
+### Postman Collection
+
+A pre-configured Postman Collection covering all endpoints for both services is available at the root of the project:
+
+- [ecommerce_microservices.postman_collection.json](ecommerce_microservices.postman_collection.json)
+
+To use it:
+
+1. Import the file into Postman.
+2. The collection uses environment variables `{{product_service_url}}` (default: `http://localhost:8080`) and `{{order_service_url}}` (default: `http://localhost:8085`) which you can override in your Postman environment settings.

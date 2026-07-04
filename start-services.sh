@@ -1,0 +1,68 @@
+#!/bin/bash
+
+# Color configuration
+GREEN='\033[0;32m'
+BLUE='\033[0;34m'
+YELLOW='\033[1;33m'
+RED='\033[0;31m'
+NC='\033[0m' # No Color
+
+echo -e "${BLUE}=== E-Commerce Microservices Startup Script ===${NC}"
+
+# Check for Docker dependencies
+echo -e "${YELLOW}Checking docker dependencies...${NC}"
+DEPENDENCY_RUNNING=true
+
+# Check if MongoDB is running on port 27017 and MySQL on port 3306
+if ! nc -z localhost 27017 >/dev/null 2>&1 || ! nc -z localhost 3306 >/dev/null 2>&1; then
+    DEPENDENCY_RUNNING=false
+fi
+
+if [ "$DEPENDENCY_RUNNING" = false ]; then
+    echo -e "${YELLOW}Docker dependencies (MongoDB, MySQL, Redis, Elasticsearch, Kafka) do not seem to be running.${NC}"
+    read -p "Would you like to start them using docker-compose? (y/N): " confirm
+    if [[ $confirm == [yY] || $confirm == [yY][eE][sS] ]]; then
+        echo -e "${BLUE}Starting docker-compose services...${NC}"
+        docker compose -f docker/docker-compose.yml up -d
+        echo -e "${YELLOW}Waiting for MongoDB to be ready...${NC}"
+        until nc -z localhost 27017 >/dev/null 2>&1; do
+            sleep 1
+        done
+        echo -e "${GREEN}MongoDB is ready!${NC}"
+
+        echo -e "${YELLOW}Waiting for MySQL to be ready...${NC}"
+        until nc -z localhost 3306 >/dev/null 2>&1; do
+            sleep 1
+        done
+        echo -e "${GREEN}MySQL is ready!${NC}"
+    else
+        echo -e "${RED}Proceeding without starting docker-compose. Services might fail if dependencies are missing.${NC}"
+    fi
+else
+    echo -e "${GREEN}Docker dependencies are already running!${NC}"
+fi
+
+# Function to handle shutdown of background processes
+cleanup() {
+    echo -e "\n${RED}Shutting down both Spring Boot services...${NC}"
+    # Kill all background jobs of this shell
+    kill $(jobs -p) 2>/dev/null
+    echo -e "${GREEN}Cleanup finished.${NC}"
+    exit
+}
+
+# Trap Ctrl+C (SIGINT) and SIGTERM to clean up background processes
+trap cleanup SIGINT SIGTERM
+
+echo -e "${BLUE}Starting Product Service (Port 8080) in the background...${NC}"
+(cd product-service && ./gradlew bootRun) &
+PID_PRODUCT=$!
+
+echo -e "${BLUE}Starting Order Service (Port 8085) in the background...${NC}"
+(cd order-service && ./gradlew bootRun) &
+PID_ORDER=$!
+
+echo -e "${GREEN}Both services are starting up! Press Ctrl+C to stop them.${NC}"
+
+# Wait for all background jobs to complete
+wait

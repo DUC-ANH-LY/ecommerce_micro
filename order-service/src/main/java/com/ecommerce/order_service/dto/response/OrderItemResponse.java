@@ -10,6 +10,7 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class OrderItemResponse {
+  private String id;
   private String productId;
   private String productName;
   private Integer quantity;
@@ -17,6 +18,7 @@ public class OrderItemResponse {
 
   public static OrderItemResponse fromEntity(OrderItem item) {
     return OrderItemResponse.builder()
+        .id(item.getId())
         .productId(item.getProductId())
         .productName(item.getProductName())
         .quantity(item.getQuantity())
