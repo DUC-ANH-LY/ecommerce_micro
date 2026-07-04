@@ -1,0 +1,10 @@
+# Ignore dependency folders and builds
+node_modules/
+.gradle/
+build/
+dist/
+.idea/
+.vscode/
+
+# Ignore lock files
+package-lock.json

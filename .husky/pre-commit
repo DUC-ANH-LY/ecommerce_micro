@@ -1,0 +1,18 @@
+#!/bin/sh
+
+# 1. Enforce branch naming convention
+local_branch_name="$(git rev-parse --abbrev-ref HEAD)"
+valid_branch_regex="^(main|master|release\/[0-9]+\.[0-9]+\.[0-9]+|feat\/[a-zA-Z0-9_\-]+|fix\/[a-zA-Z0-9_\-]+|chore\/[a-zA-Z0-9_\-]+|hotfix\/[a-zA-Z0-9_\-]+|docs\/[a-zA-Z0-9_\-]+|refactor\/[a-zA-Z0-9_\-]+|test\/[a-zA-Z0-9_\-]+)$"
+
+if ! echo "$local_branch_name" | grep -Eq "$valid_branch_regex"; then
+    echo "========================================="
+    echo "❌ Error: Invalid branch name '$local_branch_name'"
+    echo "Branch names must follow the pattern:"
+    echo "  (feat|fix|chore|hotfix|docs|refactor|test)/your-branch-name"
+    echo "  or be main/master/release."
+    echo "========================================="
+    exit 1
+fi
+
+# 2. Run lint-staged
+npx lint-staged

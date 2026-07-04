@@ -11,10 +11,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CategoryRequest {
-    
-    @Schema(description = "The name of the category", example = "Electronics")
-    private String name;
-    
-    @Schema(description = "A brief description of the category", example = "Electronic devices and accessories")
-    private String description;
+
+  @Schema(description = "The name of the category", example = "Electronics")
+  private String name;
+
+  @Schema(
+      description = "A brief description of the category",
+      example = "Electronic devices and accessories")
+  private String description;
 }

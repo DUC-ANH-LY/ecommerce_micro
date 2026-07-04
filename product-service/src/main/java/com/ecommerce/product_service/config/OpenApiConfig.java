@@ -8,11 +8,13 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class OpenApiConfig {
 
-    @Bean
-    public OpenAPI productServiceOpenAPI() {
-        return new OpenAPI()
-                .info(new Info().title("Product Service API")
-                        .description("REST API documentation for Ecommerce Product and Category Management")
-                        .version("v1.0.0"));
-    }
+  @Bean
+  public OpenAPI productServiceOpenAPI() {
+    return new OpenAPI()
+        .info(
+            new Info()
+                .title("Product Service API")
+                .description("REST API documentation for Ecommerce Product and Category Management")
+                .version("v1.0.0"));
+  }
 }

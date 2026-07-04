@@ -5,10 +5,15 @@ import com.ecommerce.product_service.entity.Category;
 import java.util.List;
 
 public interface CategoryService {
-    Category createCategory(CategoryRequest categoryRequest);
-    Category getCategoryById(String id);
-    List<Category> getAllCategories();
-    Category updateCategory(String id, CategoryRequest categoryRequest);
-    void deleteCategory(String id);
-    void syncToElasticsearch();
+  Category createCategory(CategoryRequest categoryRequest);
+
+  Category getCategoryById(String id);
+
+  List<Category> getAllCategories();
+
+  Category updateCategory(String id, CategoryRequest categoryRequest);
+
+  void deleteCategory(String id);
+
+  void syncToElasticsearch();
 }
