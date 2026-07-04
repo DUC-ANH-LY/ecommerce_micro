@@ -55,6 +55,8 @@ services:
     ports:
       - "9092:9092"
       - "29092:29092"
+    volumes:
+      - kafka_data:/tmp/kraft-combined-logs
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: 'broker,controller'
@@ -78,6 +80,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.connect
+    restart: unless-stopped
     ports:
       - "8083:8083"
     environment:
@@ -94,6 +97,7 @@ services:
       CONNECT_KEY_CONVERTER: "org.apache.kafka.connect.json.JsonConverter"
       CONNECT_VALUE_CONVERTER: "org.apache.kafka.connect.json.JsonConverter"
       CONNECT_PLUGIN_PATH: "/usr/share/java,/usr/share/confluent-hub-components"
+      KAFKA_OPTS: "-Xms256m -Xmx512m"
     depends_on:
       - kafka
       - mongodb
