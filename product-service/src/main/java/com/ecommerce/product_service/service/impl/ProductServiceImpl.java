@@ -12,8 +12,8 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
@@ -28,6 +28,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class ProductServiceImpl implements ProductService {
 
   private final ProductRepository productRepository;
@@ -38,11 +39,12 @@ public class ProductServiceImpl implements ProductService {
 
   @Cacheable(value = "products", key = "#page + '-' + #size")
   public Page<Product> getProducts(int page, int size) {
+    log.info("Fetching products for page {} with size {}", page, size);
     return productRepository.findAll(PageRequest.of(page, size));
   }
 
-  // @Cacheable(value = "productSearch", key = "#keyword + '-' + #page + '-' + #size")
   public Page<Product> searchProducts(String keyword, int page, int size) {
+    log.info("Searching products with keyword '{}' for page {} with size {}", keyword, page, size);
     String queryString =
         "{\"query_string\": {\"query\": \"*"
             + keyword
@@ -113,35 +115,8 @@ public class ProductServiceImpl implements ProductService {
 
   @Override
   public void syncToElasticsearch() {
-    int page = 0;
-    int size = 5000; // process 5000 records at a time
-    Page<Product> productPage;
-    do {
-      productPage = productRepository.findAll(PageRequest.of(page, size));
-      List<com.ecommerce.product_service.document.ProductDocument> docs =
-          productPage.getContent().stream()
-              .map(
-                  p -> {
-                    Set<String> catNames =
-                        p.getCategories() != null
-                            ? p.getCategories().stream()
-                                .map(Category::getName)
-                                .collect(Collectors.toSet())
-                            : null;
-                    return com.ecommerce.product_service.document.ProductDocument.builder()
-                        .id(p.getId())
-                        .name(p.getName())
-                        .description(p.getDescription())
-                        .price(p.getPrice())
-                        .stock(p.getStock())
-                        .categories(catNames)
-                        .build();
-                  })
-              .toList();
-      productSearchRepository.saveAll(docs);
-      page++;
-      System.out.println("Synced page " + page + " to Elasticsearch");
-    } while (productPage.hasNext());
+    System.out.println(
+        "syncToElasticsearch is now handled by Debezium CDC and Elasticsearch Sink Connector.");
   }
 
   @Override
@@ -149,6 +124,7 @@ public class ProductServiceImpl implements ProductService {
       value = {"products", "productSearch"},
       allEntries = true)
   public Product createProduct(ProductRequest request) {
+    log.info("Creating new product with name: {}", request.getName());
     Set<Category> categories = new HashSet<>();
     if (request.getCategoryIds() != null && !request.getCategoryIds().isEmpty()) {
       categories = new HashSet<>(categoryRepository.findAllById(request.getCategoryIds()));
@@ -164,15 +140,20 @@ public class ProductServiceImpl implements ProductService {
             .build();
 
     product = productRepository.save(product);
-    syncSingleProductToElasticsearch(product);
     return product;
   }
 
   @Override
   public Product getProductById(String id) {
+    log.info("Fetching product by id: {}", id);
     return productRepository
         .findById(id)
-        .orElseThrow(() -> new RuntimeException("Product not found with id: " + id));
+        .orElseThrow(
+            () -> {
+              log.error("Product not found with id: {}", id);
+              return new com.ecommerce.product_service.exception.AppException(
+                  com.ecommerce.product_service.exception.ErrorCode.PRODUCT_NOT_FOUND);
+            });
   }
 
   @Override
@@ -180,6 +161,7 @@ public class ProductServiceImpl implements ProductService {
       value = {"products", "productSearch"},
       allEntries = true)
   public Product updateProduct(String id, ProductRequest request) {
+    log.info("Updating product with id: {}", id);
     Product existing = getProductById(id);
 
     Set<Category> categories = existing.getCategories();
@@ -194,7 +176,6 @@ public class ProductServiceImpl implements ProductService {
     existing.setCategories(categories);
 
     existing = productRepository.save(existing);
-    syncSingleProductToElasticsearch(existing);
     return existing;
   }
 
@@ -203,24 +184,7 @@ public class ProductServiceImpl implements ProductService {
       value = {"products", "productSearch"},
       allEntries = true)
   public void deleteProduct(String id) {
+    log.info("Deleting product with id: {}", id);
     productRepository.deleteById(id);
-    productSearchRepository.deleteById(id);
-  }
-
-  private void syncSingleProductToElasticsearch(Product p) {
-    Set<String> catNames =
-        p.getCategories() != null
-            ? p.getCategories().stream().map(Category::getName).collect(Collectors.toSet())
-            : null;
-    com.ecommerce.product_service.document.ProductDocument doc =
-        com.ecommerce.product_service.document.ProductDocument.builder()
-            .id(p.getId())
-            .name(p.getName())
-            .description(p.getDescription())
-            .price(p.getPrice())
-            .stock(p.getStock())
-            .categories(catNames)
-            .build();
-    productSearchRepository.save(doc);
   }
 }

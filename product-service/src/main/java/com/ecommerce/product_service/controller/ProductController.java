@@ -1,8 +1,10 @@
 package com.ecommerce.product_service.controller;
 
 import com.ecommerce.product_service.dto.request.ProductRequest;
-import com.ecommerce.product_service.entity.Product;
+import com.ecommerce.product_service.dto.response.ApiResponse;
+import com.ecommerce.product_service.dto.response.ProductResponse;
 import com.ecommerce.product_service.service.ProductService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
@@ -15,43 +17,50 @@ public class ProductController {
   private final ProductService productService;
 
   @GetMapping
-  public Page<Product> getProducts(
+  public ApiResponse<Page<ProductResponse>> getProducts(
       @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
-    return productService.getProducts(page, size);
+    Page<ProductResponse> products =
+        productService.getProducts(page, size).map(ProductResponse::fromEntity);
+    return ApiResponse.success(products);
   }
 
   @GetMapping("/search")
-  public Page<Product> searchProducts(
+  public ApiResponse<Page<ProductResponse>> searchProducts(
       @RequestParam String keyword,
       @RequestParam(defaultValue = "0") int page,
       @RequestParam(defaultValue = "20") int size) {
-    return productService.searchProducts(keyword, page, size);
+    Page<ProductResponse> products =
+        productService.searchProducts(keyword, page, size).map(ProductResponse::fromEntity);
+    return ApiResponse.success(products);
   }
 
   @PostMapping("/sync")
-  public String syncData() {
+  public ApiResponse<String> syncData() {
     // Run in background so request doesn't timeout
     new Thread(productService::syncToElasticsearch).start();
-    return "Sync started in the background!";
+    return ApiResponse.success("Sync started in the background!");
   }
 
   @PostMapping
-  public Product createProduct(@RequestBody ProductRequest request) {
-    return productService.createProduct(request);
+  public ApiResponse<ProductResponse> createProduct(@Valid @RequestBody ProductRequest request) {
+    return ApiResponse.success(ProductResponse.fromEntity(productService.createProduct(request)));
   }
 
   @GetMapping("/{id}")
-  public Product getProductById(@PathVariable String id) {
-    return productService.getProductById(id);
+  public ApiResponse<ProductResponse> getProductById(@PathVariable String id) {
+    return ApiResponse.success(ProductResponse.fromEntity(productService.getProductById(id)));
   }
 
   @PutMapping("/{id}")
-  public Product updateProduct(@PathVariable String id, @RequestBody ProductRequest request) {
-    return productService.updateProduct(id, request);
+  public ApiResponse<ProductResponse> updateProduct(
+      @PathVariable String id, @Valid @RequestBody ProductRequest request) {
+    return ApiResponse.success(
+        ProductResponse.fromEntity(productService.updateProduct(id, request)));
   }
 
   @DeleteMapping("/{id}")
-  public void deleteProduct(@PathVariable String id) {
+  public ApiResponse<Void> deleteProduct(@PathVariable String id) {
     productService.deleteProduct(id);
+    return ApiResponse.success(null, "Product deleted successfully");
   }
 }
