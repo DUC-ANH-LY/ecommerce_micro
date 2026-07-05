@@ -13,8 +13,8 @@ echo -e "${BLUE}=== E-Commerce Microservices Startup Script ===${NC}"
 echo -e "${YELLOW}Checking docker dependencies...${NC}"
 DEPENDENCY_RUNNING=true
 
-# Check if MongoDB is running on port 27017 and MySQL on port 3306
-if ! nc -z localhost 27017 >/dev/null 2>&1 || ! nc -z localhost 3306 >/dev/null 2>&1; then
+# Check if MongoDB is running on port 27017 and MySQL on port 3307
+if ! nc -z localhost 27017 >/dev/null 2>&1 || ! nc -z localhost 3307 >/dev/null 2>&1; then
     DEPENDENCY_RUNNING=false
 fi
 
@@ -31,7 +31,7 @@ if [ "$DEPENDENCY_RUNNING" = false ]; then
         echo -e "${GREEN}MongoDB is ready!${NC}"
 
         echo -e "${YELLOW}Waiting for MySQL to be ready...${NC}"
-        until nc -z localhost 3306 >/dev/null 2>&1; do
+        until nc -z localhost 3307 >/dev/null 2>&1; do
             sleep 1
         done
         echo -e "${GREEN}MySQL is ready!${NC}"
@@ -44,7 +44,7 @@ fi
 
 # Function to handle shutdown of background processes
 cleanup() {
-    echo -e "\n${RED}Shutting down both Spring Boot services...${NC}"
+    echo -e "\n${RED}Shutting down all three Spring Boot services...${NC}"
     # Kill all background jobs of this shell
     kill $(jobs -p) 2>/dev/null
     echo -e "${GREEN}Cleanup finished.${NC}"
@@ -54,6 +54,10 @@ cleanup() {
 # Trap Ctrl+C (SIGINT) and SIGTERM to clean up background processes
 trap cleanup SIGINT SIGTERM
 
+echo -e "${BLUE}Starting Inventory Service (Port 8090) in the background...${NC}"
+(cd inventory-service && ./gradlew bootRun) &
+PID_INVENTORY=$!
+
 echo -e "${BLUE}Starting Product Service (Port 8080) in the background...${NC}"
 (cd product-service && ./gradlew bootRun) &
 PID_PRODUCT=$!
@@ -62,7 +66,7 @@ echo -e "${BLUE}Starting Order Service (Port 8085) in the background...${NC}"
 (cd order-service && ./gradlew bootRun) &
 PID_ORDER=$!
 
-echo -e "${GREEN}Both services are starting up! Press Ctrl+C to stop them.${NC}"
+echo -e "${GREEN}All three services are starting up! Press Ctrl+C to stop them.${NC}"
 
 # Wait for all background jobs to complete
 wait

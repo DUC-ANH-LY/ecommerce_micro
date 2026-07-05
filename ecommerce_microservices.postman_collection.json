@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "E-Commerce Microservices",
-    "description": "Postman Collection for E-Commerce Microservices: Product Service (port 8080) and Order Service (port 8085).",
+    "description": "Postman Collection for E-Commerce Microservices: Product Service (port 8080), Order Service (port 8085), and Inventory Service (port 8090).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -367,6 +367,113 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Inventory Service",
+      "item": [
+        {
+          "name": "Check and Deduct Stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"productId\": \"1\",\n    \"quantity\": 2\n  }\n]"
+            },
+            "url": {
+              "raw": "{{inventory_service_url}}/api/inventory/check-and-deduct",
+              "host": ["{{inventory_service_url}}"],
+              "path": ["api", "inventory", "check-and-deduct"]
+            },
+            "description": "Verifies stock availability and deducts quantities atomically. Rollbacks if any item is unavailable."
+          },
+          "response": []
+        },
+        {
+          "name": "Refund Stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"productId\": \"1\",\n    \"quantity\": 2\n  }\n]"
+            },
+            "url": {
+              "raw": "{{inventory_service_url}}/api/inventory/refund",
+              "host": ["{{inventory_service_url}}"],
+              "path": ["api", "inventory", "refund"]
+            },
+            "description": "Adds back quantities of product stock (compensating transaction for cancelled/failed orders)."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Stock",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{inventory_service_url}}/api/inventory/1?quantity=50",
+              "host": ["{{inventory_service_url}}"],
+              "path": ["api", "inventory", "1"],
+              "query": [
+                {
+                  "key": "quantity",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "Initializes or overrides the stock level for a specific product ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Product Stock",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{inventory_service_url}}/api/inventory/1",
+              "host": ["{{inventory_service_url}}"],
+              "path": ["api", "inventory", "1"]
+            },
+            "description": "Retrieves current available quantity for a product ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Stock for Multiple Products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{inventory_service_url}}/api/inventory/bulk?productIds=1,2",
+              "host": ["{{inventory_service_url}}"],
+              "path": ["api", "inventory", "bulk"],
+              "query": [
+                {
+                  "key": "productIds",
+                  "value": "1,2"
+                }
+              ]
+            },
+            "description": "Retrieves stock quantities for a list of product IDs in a single batch request."
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [
@@ -378,6 +485,11 @@
     {
       "key": "order_service_url",
       "value": "http://localhost:8085",
+      "type": "string"
+    },
+    {
+      "key": "inventory_service_url",
+      "value": "http://localhost:8090",
       "type": "string"
     }
   ]

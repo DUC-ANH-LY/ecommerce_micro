@@ -11,6 +11,12 @@ public enum ErrorCode {
   INSUFFICIENT_STOCK(400, "Product stock is insufficient", HttpStatus.BAD_REQUEST),
   PRODUCT_SERVICE_ERROR(
       503, "Error communicating with product-service", HttpStatus.SERVICE_UNAVAILABLE),
+  INVENTORY_SERVICE_ERROR(
+      503, "Error communicating with inventory-service", HttpStatus.SERVICE_UNAVAILABLE),
+  PAYMENT_FAILED(400, "Payment processing failed", HttpStatus.BAD_REQUEST),
+  PAYMENT_SERVICE_ERROR(
+      503, "Error communicating with payment-service", HttpStatus.SERVICE_UNAVAILABLE),
+  ORDER_CREATION_FAILED(500, "Failed to create order", HttpStatus.INTERNAL_SERVER_ERROR),
   VALIDATION_ERROR(400, "Validation error", HttpStatus.BAD_REQUEST);
 
   private final int code;

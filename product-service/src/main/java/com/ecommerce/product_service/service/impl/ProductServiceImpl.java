@@ -1,8 +1,12 @@
 package com.ecommerce.product_service.service.impl;
 
 import com.ecommerce.product_service.dto.request.ProductRequest;
+import com.ecommerce.product_service.dto.response.ApiResponse;
+import com.ecommerce.product_service.dto.response.InventoryResponse;
 import com.ecommerce.product_service.entity.Category;
 import com.ecommerce.product_service.entity.Product;
+import com.ecommerce.product_service.exception.AppException;
+import com.ecommerce.product_service.exception.ErrorCode;
 import com.ecommerce.product_service.repository.CategoryRepository;
 import com.ecommerce.product_service.repository.ProductRepository;
 import com.ecommerce.product_service.repository.ProductSearchRepository;
@@ -25,6 +29,7 @@ import org.springframework.data.elasticsearch.core.mapping.IndexCoordinates;
 import org.springframework.data.elasticsearch.core.query.Query;
 import org.springframework.data.elasticsearch.core.query.StringQuery;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 
 @Service
 @RequiredArgsConstructor
@@ -37,9 +42,21 @@ public class ProductServiceImpl implements ProductService {
   private final ProductSearchRepository productSearchRepository;
   private final ElasticsearchOperations elasticsearchOperations;
 
-  @Cacheable(value = "products", key = "#page + '-' + #size")
+  private final RestClient inventoryServiceRestClient;
+
+  @org.springframework.beans.factory.annotation.Autowired
+  @org.springframework.context.annotation.Lazy
+  private ProductServiceImpl self;
+
   public Page<Product> getProducts(int page, int size) {
-    log.info("Fetching products for page {} with size {}", page, size);
+    Page<Product> products = self.getProductsFromDb(page, size);
+    populateStockForProducts(products.getContent());
+    return products;
+  }
+
+  @Cacheable(value = "products", key = "#page + '-' + #size")
+  public Page<Product> getProductsFromDb(int page, int size) {
+    log.info("Fetching products from DB for page {} with size {}", page, size);
     return productRepository.findAll(PageRequest.of(page, size));
   }
 
@@ -109,6 +126,8 @@ public class ProductServiceImpl implements ProductService {
             ? Collections.emptyList()
             : products.subList(start, end);
 
+    populateStockForProducts(pagedProducts);
+
     return new org.springframework.data.domain.PageImpl<>(
         pagedProducts, PageRequest.of(page, size), products.size());
   }
@@ -140,20 +159,24 @@ public class ProductServiceImpl implements ProductService {
             .build();
 
     product = productRepository.save(product);
+    updateInventoryStock(product.getId(), request.getStock());
     return product;
   }
 
   @Override
   public Product getProductById(String id) {
     log.info("Fetching product by id: {}", id);
-    return productRepository
-        .findById(id)
-        .orElseThrow(
-            () -> {
-              log.error("Product not found with id: {}", id);
-              return new com.ecommerce.product_service.exception.AppException(
-                  com.ecommerce.product_service.exception.ErrorCode.PRODUCT_NOT_FOUND);
-            });
+    Product product =
+        productRepository
+            .findById(id)
+            .orElseThrow(
+                () -> {
+                  log.error("Product not found with id: {}", id);
+                  return new com.ecommerce.product_service.exception.AppException(
+                      com.ecommerce.product_service.exception.ErrorCode.PRODUCT_NOT_FOUND);
+                });
+    product.setStock(getInventoryStock(id));
+    return product;
   }
 
   @Override
@@ -176,6 +199,7 @@ public class ProductServiceImpl implements ProductService {
     existing.setCategories(categories);
 
     existing = productRepository.save(existing);
+    updateInventoryStock(existing.getId(), request.getStock());
     return existing;
   }
 
@@ -186,5 +210,88 @@ public class ProductServiceImpl implements ProductService {
   public void deleteProduct(String id) {
     log.info("Deleting product with id: {}", id);
     productRepository.deleteById(id);
+  }
+
+  private void updateInventoryStock(String productId, Integer quantity) {
+    try {
+      inventoryServiceRestClient
+          .put()
+          .uri(
+              uriBuilder ->
+                  uriBuilder
+                      .path("/api/inventory/{productId}")
+                      .queryParam("quantity", quantity)
+                      .build(productId))
+          .retrieve()
+          .toBodilessEntity();
+      log.info("Successfully updated stock for product {} to {}", productId, quantity);
+    } catch (Exception e) {
+      log.error(
+          "Error updating stock for product {} to {} in inventory-service", productId, quantity, e);
+      throw new AppException(ErrorCode.INVENTORY_SERVICE_ERROR);
+    }
+  }
+
+  private Integer getInventoryStock(String productId) {
+    try {
+      ApiResponse<InventoryResponse> response =
+          inventoryServiceRestClient
+              .get()
+              .uri("/api/inventory/{productId}", productId)
+              .retrieve()
+              .body(
+                  new org.springframework.core.ParameterizedTypeReference<
+                      ApiResponse<InventoryResponse>>() {});
+      if (response != null && response.getData() != null) {
+        return response.getData().getQuantity();
+      }
+      return 0;
+    } catch (Exception e) {
+      log.error("Error fetching stock for product {} from inventory-service", productId, e);
+      return 0;
+    }
+  }
+
+  private void populateStockForProducts(List<Product> products) {
+    if (products == null || products.isEmpty()) {
+      return;
+    }
+    List<String> productIds = products.stream().map(Product::getId).toList();
+    try {
+      ApiResponse<List<InventoryResponse>> response =
+          inventoryServiceRestClient
+              .get()
+              .uri(
+                  uriBuilder ->
+                      uriBuilder
+                          .path("/api/inventory/bulk")
+                          .queryParam("productIds", productIds)
+                          .build())
+              .retrieve()
+              .body(
+                  new org.springframework.core.ParameterizedTypeReference<
+                      ApiResponse<List<InventoryResponse>>>() {});
+      if (response != null && response.getData() != null) {
+        java.util.Map<String, Integer> stockMap =
+            response.getData().stream()
+                .collect(
+                    java.util.stream.Collectors.toMap(
+                        InventoryResponse::getProductId,
+                        InventoryResponse::getQuantity,
+                        (q1, q2) -> q1));
+        for (Product product : products) {
+          product.setStock(stockMap.getOrDefault(product.getId(), 0));
+        }
+      } else {
+        for (Product product : products) {
+          product.setStock(0);
+        }
+      }
+    } catch (Exception e) {
+      log.error("Error fetching bulk stock from inventory-service for products: {}", productIds, e);
+      for (Product product : products) {
+        product.setStock(0);
+      }
+    }
   }
 }

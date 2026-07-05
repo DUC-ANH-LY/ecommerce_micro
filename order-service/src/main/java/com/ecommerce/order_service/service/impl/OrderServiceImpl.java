@@ -1,8 +1,9 @@
 package com.ecommerce.order_service.service.impl;
 
+import com.ecommerce.common.dto.InventoryItemRequest;
+import com.ecommerce.common.event.OrderCreatedEvent;
 import com.ecommerce.order_service.dto.request.OrderItemRequest;
 import com.ecommerce.order_service.dto.request.OrderRequest;
-import com.ecommerce.order_service.dto.request.ProductRequest;
 import com.ecommerce.order_service.dto.response.ApiResponse;
 import com.ecommerce.order_service.dto.response.ProductResponse;
 import com.ecommerce.order_service.entity.Order;
@@ -12,17 +13,17 @@ import com.ecommerce.order_service.exception.AppException;
 import com.ecommerce.order_service.exception.ErrorCode;
 import com.ecommerce.order_service.repository.OrderRepository;
 import com.ecommerce.order_service.service.OrderService;
+import com.ecommerce.order_service.service.PaymentService;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
@@ -33,25 +34,26 @@ public class OrderServiceImpl implements OrderService {
 
   private final OrderRepository orderRepository;
   private final RestClient productServiceRestClient;
+  private final RestClient inventoryServiceRestClient;
+  private final PaymentService paymentService;
+  private final KafkaTemplate<String, Object> kafkaTemplate;
 
   @Override
   public Order createOrder(OrderRequest request) {
     log.info("Creating order for customer: {}", request.getCustomerId());
 
+    // 1. Prepare inventory items for the saga
+    List<InventoryItemRequest> inventoryItems =
+        request.getItems().stream()
+            .map(item -> new InventoryItemRequest(item.getProductId(), item.getQuantity()))
+            .toList();
+
     List<OrderItem> orderItems = new ArrayList<>();
     BigDecimal totalAmount = BigDecimal.ZERO;
 
+    // 2. Fetch product details and build order items
     for (OrderItemRequest itemRequest : request.getItems()) {
       ProductResponse product = fetchProduct(itemRequest.getProductId());
-
-      if (product.getStock() < itemRequest.getQuantity()) {
-        log.error(
-            "Insufficient stock for product: {}. Available: {}, Requested: {}",
-            product.getName(),
-            product.getStock(),
-            itemRequest.getQuantity());
-        throw new AppException(ErrorCode.INSUFFICIENT_STOCK);
-      }
 
       BigDecimal price = product.getPrice();
       BigDecimal itemTotal = price.multiply(BigDecimal.valueOf(itemRequest.getQuantity()));
@@ -64,16 +66,14 @@ public class OrderServiceImpl implements OrderService {
               .quantity(itemRequest.getQuantity())
               .price(price)
               .build());
-
-      // Deduct stock in product-service
-      deductProductStock(product, itemRequest.getQuantity());
     }
 
+    // 3. Persist order as PENDING before handing off to Temporal
     Order order =
         Order.builder()
             .customerId(request.getCustomerId())
             .totalAmount(totalAmount)
-            .status(OrderStatus.COMPLETED)
+            .status(OrderStatus.PENDING)
             .createdAt(LocalDateTime.now())
             .updatedAt(LocalDateTime.now())
             .build();
@@ -82,8 +82,29 @@ public class OrderServiceImpl implements OrderService {
       item.setOrder(order);
     }
     order.setItems(orderItems);
+    Order savedOrder = orderRepository.save(order);
 
-    return orderRepository.save(order);
+    // 4. Process order asynchronously using Kafka Saga Orchestration
+    try {
+      OrderCreatedEvent orderEvent =
+          OrderCreatedEvent.builder()
+              .orderId(savedOrder.getId())
+              .customerId(savedOrder.getCustomerId())
+              .totalAmount(savedOrder.getTotalAmount())
+              .items(inventoryItems)
+              .build();
+
+      kafkaTemplate.send("order-created-topic", orderEvent);
+      log.info("OrderCreatedEvent sent to Kafka for orderId={}", savedOrder.getId());
+    } catch (Exception e) {
+      log.error(
+          "Order process failed to start for order {}: {}", savedOrder.getId(), e.getMessage());
+      savedOrder.setStatus(OrderStatus.CANCELLED);
+      orderRepository.save(savedOrder);
+      throw new AppException(ErrorCode.ORDER_CREATION_FAILED);
+    }
+
+    return savedOrder;
   }
 
   @Override
@@ -138,39 +159,6 @@ public class OrderServiceImpl implements OrderService {
       if (e instanceof AppException) {
         throw (AppException) e;
       }
-      throw new AppException(ErrorCode.PRODUCT_SERVICE_ERROR);
-    }
-  }
-
-  private void deductProductStock(ProductResponse product, int quantityToDeduct) {
-    int newStock = product.getStock() - quantityToDeduct;
-    Set<String> categoryIds = null;
-    if (product.getCategories() != null) {
-      categoryIds =
-          product.getCategories().stream()
-              .map(ProductResponse.CategoryResponse::getId)
-              .collect(Collectors.toSet());
-    }
-
-    ProductRequest updateRequest =
-        ProductRequest.builder()
-            .name(product.getName())
-            .description(product.getDescription())
-            .price(product.getPrice())
-            .stock(newStock)
-            .categoryIds(categoryIds)
-            .build();
-
-    try {
-      productServiceRestClient
-          .put()
-          .uri("/api/products/{id}", product.getId())
-          .body(updateRequest)
-          .retrieve()
-          .toBodilessEntity();
-      log.info("Successfully updated product {} stock to {}", product.getName(), newStock);
-    } catch (Exception e) {
-      log.error("Error updating product stock for product id: {}", product.getId(), e);
       throw new AppException(ErrorCode.PRODUCT_SERVICE_ERROR);
     }
   }

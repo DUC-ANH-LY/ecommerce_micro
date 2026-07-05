@@ -11,8 +11,16 @@ public class RestClientConfig {
   @Value("${services.product-service.url:http://localhost:8080}")
   private String productServiceUrl;
 
+  @Value("${services.inventory-service.url:http://localhost:8090}")
+  private String inventoryServiceUrl;
+
   @Bean
   public RestClient productServiceRestClient() {
     return RestClient.builder().baseUrl(productServiceUrl).build();
+  }
+
+  @Bean
+  public RestClient inventoryServiceRestClient() {
+    return RestClient.builder().baseUrl(inventoryServiceUrl).build();
   }
 }

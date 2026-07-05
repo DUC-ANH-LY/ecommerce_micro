@@ -13,11 +13,11 @@ services:
       timeout: 30s
       start_period: 0s
       retries: 30
-  #    deploy:
-  #      resources:
-  #        limits:
-  #          cpus: '1'
-  #          memory: 2G
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1.5G
 
   # Redis Cache
   redis:
@@ -26,11 +26,11 @@ services:
       - '6379:6379'
     volumes:
       - redis_data:/data
-  #    deploy:
-  #      resources:
-  #        limits:
-  #          cpus: '0.5'
-  #          memory: 512M
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
 
   # Elasticsearch
   elasticsearch:
@@ -43,11 +43,11 @@ services:
       - '9200:9200'
     volumes:
       - elasticsearch_data:/usr/share/elasticsearch/data
-  #    deploy:
-  #      resources:
-  #        limits:
-  #          cpus: '3'
-  #          memory: 6G
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 4G
 
   # Kafka (KRaft mode)
   kafka:
@@ -69,11 +69,11 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_ADVERTISED_LISTENERS: 'PLAINTEXT://kafka:9092,EXTERNAL://localhost:29092'
-  #    deploy:
-  #      resources:
-  #        limits:
-  #          cpus: '1'
-  #          memory: 1G
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
 
   # Kafka Connect (Debezium + ES Sink)
   kafka-connect:
@@ -102,11 +102,11 @@ services:
       - kafka
       - mongodb
       - elasticsearch
-  #    deploy:
-  #      resources:
-  #        limits:
-  #          cpus: '1'
-  #          memory: 1G
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
 
   # Kibana
   kibana:
@@ -117,11 +117,11 @@ services:
       - '5601:5601'
     depends_on:
       - elasticsearch
-  #    deploy:
-  #      resources:
-  #        limits:
-  #          cpus: '1'
-  #          memory: 1G
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
 
   # Logstash
   logstash:
@@ -135,11 +135,11 @@ services:
       - ./logstash/pipeline:/usr/share/logstash/pipeline:ro
     depends_on:
       - elasticsearch
-  #    deploy:
-  #      resources:
-  #        limits:
-  #          cpus: '1'
-  #          memory: 1G
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
 
   # Mongo Express
   mongo-express:
@@ -152,11 +152,11 @@ services:
       ME_CONFIG_BASICAUTH: 'false'
     depends_on:
       - mongodb
-  #    deploy:
-  #      resources:
-  #        limits:
-  #          cpus: '0.5'
-  #          memory: 512M
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 256M
 
   # Kafka UI
   kafka-ui:
@@ -171,11 +171,11 @@ services:
     depends_on:
       - kafka
       - kafka-connect
-  #    deploy:
-  #      resources:
-  #        limits:
-  #          cpus: '0.5'
-  #          memory: 512M
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 256M
 
   # MySQL Database
   mysql:
@@ -189,6 +189,11 @@ services:
       MYSQL_PASSWORD: password
     volumes:
       - mysql_data:/var/lib/mysql
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
 
 volumes:
   mongodb_data:

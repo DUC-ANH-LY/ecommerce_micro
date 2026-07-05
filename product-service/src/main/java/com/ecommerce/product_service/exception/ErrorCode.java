@@ -9,7 +9,9 @@ public enum ErrorCode {
   PRODUCT_NOT_FOUND(404, "Product not found", HttpStatus.NOT_FOUND),
   CATEGORY_NOT_FOUND(404, "Category not found", HttpStatus.NOT_FOUND),
   INVALID_KEY(400, "Invalid message key", HttpStatus.BAD_REQUEST),
-  VALIDATION_ERROR(400, "Validation error", HttpStatus.BAD_REQUEST);
+  VALIDATION_ERROR(400, "Validation error", HttpStatus.BAD_REQUEST),
+  INVENTORY_SERVICE_ERROR(
+      503, "Error communicating with inventory-service", HttpStatus.SERVICE_UNAVAILABLE);
 
   private final int code;
   private final String message;

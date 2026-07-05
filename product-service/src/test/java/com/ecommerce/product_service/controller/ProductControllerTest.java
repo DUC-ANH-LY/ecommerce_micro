@@ -45,6 +45,6 @@ class ProductControllerTest {
         .andExpect(jsonPath("$.message", is("Validation failed")))
         .andExpect(jsonPath("$.errors.name", is("Name is required")))
         .andExpect(jsonPath("$.errors.price", is("Price must be greater than 0")))
-        .andExpect(jsonPath("$.errors.stock", is("Stock must be greater than 0")));
+        .andExpect(jsonPath("$.errors.stock", is("Stock must be at least 0")));
   }
 }

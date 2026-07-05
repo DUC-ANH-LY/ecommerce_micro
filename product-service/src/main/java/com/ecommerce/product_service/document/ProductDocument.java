@@ -27,9 +27,6 @@ public class ProductDocument {
   @Field(type = FieldType.Double)
   private BigDecimal price;
 
-  @Field(type = FieldType.Integer)
-  private Integer stock;
-
   @Field(type = FieldType.Keyword)
   private Set<String> categories;
 }
