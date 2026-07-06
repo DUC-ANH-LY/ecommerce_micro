@@ -1,4 +1,4 @@
 {
   "product-service/src/**/*.java": "bash -c 'cd product-service && ./gradlew spotlessApply'",
-  "*.{json,md,yml,yaml,js,lua}": "prettier --write"
+  "*.{json,md,yml,yaml,js}": "prettier --write"
 }

@@ -44,7 +44,7 @@ fi
 
 # Function to handle shutdown of background processes
 cleanup() {
-    echo -e "\n${RED}Shutting down all three Spring Boot services...${NC}"
+    echo -e "\n${RED}Shutting down all Spring Boot services...${NC}"
     # Kill all background jobs of this shell
     kill $(jobs -p) 2>/dev/null
     echo -e "${GREEN}Cleanup finished.${NC}"
@@ -66,7 +66,11 @@ echo -e "${BLUE}Starting Order Service (Port 8085) in the background...${NC}"
 (cd order-service && ./gradlew bootRun) &
 PID_ORDER=$!
 
-echo -e "${GREEN}All three services are starting up! Press Ctrl+C to stop them.${NC}"
+echo -e "${BLUE}Starting Payment Service (Port 8091) in the background...${NC}"
+(cd payment-service && ./gradlew bootRun) &
+PID_PAYMENT=$!
+
+echo -e "${GREEN}All services are starting up! Press Ctrl+C to stop them.${NC}"
 
 # Wait for all background jobs to complete
 wait

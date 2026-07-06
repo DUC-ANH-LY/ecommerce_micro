@@ -8,3 +8,6 @@ dist/
 
 # Ignore lock files
 package-lock.json
+
+# Ignore lua files (unsupported parser)
+*.lua

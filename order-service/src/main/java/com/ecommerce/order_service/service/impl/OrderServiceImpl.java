@@ -13,7 +13,6 @@ import com.ecommerce.order_service.exception.AppException;
 import com.ecommerce.order_service.exception.ErrorCode;
 import com.ecommerce.order_service.repository.OrderRepository;
 import com.ecommerce.order_service.service.OrderService;
-import com.ecommerce.order_service.service.PaymentService;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -35,7 +34,7 @@ public class OrderServiceImpl implements OrderService {
   private final OrderRepository orderRepository;
   private final RestClient productServiceRestClient;
   private final RestClient inventoryServiceRestClient;
-  private final PaymentService paymentService;
+
   private final KafkaTemplate<String, Object> kafkaTemplate;
 
   @Override

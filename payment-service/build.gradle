@@ -1,0 +1,50 @@
+plugins {
+	id 'java'
+	alias(libs.plugins.spring.boot)
+	alias(libs.plugins.spring.dependency.management)
+	alias(libs.plugins.spotless)
+}
+
+group = 'com.ecommerce'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(17)
+	}
+}
+
+repositories {
+	mavenLocal()
+	mavenCentral()
+}
+
+dependencies {
+	implementation 'com.ecommerce:common-dto:0.0.1-SNAPSHOT'
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	runtimeOnly 'com.mysql:mysql-connector-j'
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation 'org.springframework.kafka:spring-kafka'
+	implementation libs.springdoc.openapi
+	compileOnly libs.lombok
+	annotationProcessor libs.lombok
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testCompileOnly libs.lombok
+	testAnnotationProcessor libs.lombok
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
+
+tasks.named('bootRun') {
+	jvmArgs = ["-Xms256m", "-Xmx512m"]
+}
+
+spotless {
+	java {
+		googleJavaFormat('1.17.0')
+		targetExclude("build/**", ".gradle/**")
+	}
+}
