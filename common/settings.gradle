@@ -1,4 +1,4 @@
-rootProject.name = 'common-dto'
+rootProject.name = 'common'
 
 dependencyResolutionManagement {
     versionCatalogs {

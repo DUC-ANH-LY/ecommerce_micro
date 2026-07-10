@@ -16,8 +16,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '1'
-          memory: 1.5G
+          cpus: '0.5'
+          memory: 512M
 
   # Redis Cache
   redis:
@@ -29,8 +29,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '0.5'
-          memory: 256M
+          cpus: '0.25'
+          memory: 128M
 
   # Elasticsearch
   elasticsearch:
@@ -46,8 +46,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '2'
-          memory: 4G
+          cpus: '1'
+          memory: 1G
 
   # Kafka (KRaft mode)
   kafka:
@@ -69,11 +69,12 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_ADVERTISED_LISTENERS: 'PLAINTEXT://kafka:9092,EXTERNAL://localhost:29092'
+      KAFKA_JVM_PERFORMANCE_OPTS: '-Xmx512m -Xms512m'
     deploy:
       resources:
         limits:
-          cpus: '1'
-          memory: 1G
+          cpus: '0.5'
+          memory: 768M
 
   # Kafka Connect (Debezium + ES Sink)
   kafka-connect:
@@ -97,7 +98,7 @@ services:
       CONNECT_KEY_CONVERTER: 'org.apache.kafka.connect.json.JsonConverter'
       CONNECT_VALUE_CONVERTER: 'org.apache.kafka.connect.json.JsonConverter'
       CONNECT_PLUGIN_PATH: '/usr/share/java,/usr/share/confluent-hub-components'
-      KAFKA_OPTS: '-Xms256m -Xmx512m'
+      KAFKA_OPTS: '-Xms256m -Xmx256m'
     depends_on:
       - kafka
       - mongodb
@@ -105,8 +106,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '1'
-          memory: 1G
+          cpus: '0.5'
+          memory: 512M
 
   # Kibana
   kibana:
@@ -120,7 +121,7 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '0.5'
+          cpus: '0.25'
           memory: 512M
 
   # Logstash
@@ -131,6 +132,7 @@ services:
       - '9600:9600'
     environment:
       - xpack.monitoring.enabled=false
+      - LS_JAVA_OPTS=-Xmx256m -Xms256m
     volumes:
       - ./logstash/pipeline:/usr/share/logstash/pipeline:ro
     depends_on:
@@ -138,8 +140,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '1'
-          memory: 1G
+          cpus: '0.5'
+          memory: 512M
 
   # Mongo Express
   mongo-express:
@@ -155,8 +157,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '0.25'
-          memory: 256M
+          cpus: '0.1'
+          memory: 128M
 
   # Kafka UI
   kafka-ui:
@@ -168,13 +170,13 @@ services:
       - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=kafka:9092
       - KAFKA_CLUSTERS_0_KAFKACONNECT_0_NAME=local
       - KAFKA_CLUSTERS_0_KAFKACONNECT_0_ADDRESS=http://kafka-connect:8083
+      - JAVA_OPTS=-Xmx128m -Xms128m
     depends_on:
       - kafka
-      - kafka-connect
     deploy:
       resources:
         limits:
-          cpus: '0.25'
+          cpus: '0.1'
           memory: 256M
 
   # MySQL Database
@@ -192,8 +194,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '1'
-          memory: 1G
+          cpus: '0.5'
+          memory: 512M
 
 volumes:
   mongodb_data:

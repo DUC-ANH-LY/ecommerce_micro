@@ -1,7 +1,6 @@
 package com.ecommerce.order_service.service.impl;
 
 import com.ecommerce.common.dto.InventoryItemRequest;
-import com.ecommerce.common.event.OrderCreatedEvent;
 import com.ecommerce.order_service.dto.request.OrderItemRequest;
 import com.ecommerce.order_service.dto.request.OrderRequest;
 import com.ecommerce.order_service.dto.response.ApiResponse;
@@ -12,6 +11,7 @@ import com.ecommerce.order_service.entity.OrderStatus;
 import com.ecommerce.order_service.exception.AppException;
 import com.ecommerce.order_service.exception.ErrorCode;
 import com.ecommerce.order_service.repository.OrderRepository;
+import com.ecommerce.order_service.saga.OrderCreateSagaOrchestrator;
 import com.ecommerce.order_service.service.OrderService;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -22,7 +22,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
@@ -35,7 +34,7 @@ public class OrderServiceImpl implements OrderService {
   private final RestClient productServiceRestClient;
   private final RestClient inventoryServiceRestClient;
 
-  private final KafkaTemplate<String, Object> kafkaTemplate;
+  private final OrderCreateSagaOrchestrator sagaOrchestrator;
 
   @Override
   public Order createOrder(OrderRequest request) {
@@ -67,7 +66,7 @@ public class OrderServiceImpl implements OrderService {
               .build());
     }
 
-    // 3. Persist order as PENDING before handing off to Temporal
+    // 3. Persist order as PENDING
     Order order =
         Order.builder()
             .customerId(request.getCustomerId())
@@ -83,18 +82,10 @@ public class OrderServiceImpl implements OrderService {
     order.setItems(orderItems);
     Order savedOrder = orderRepository.save(order);
 
-    // 4. Process order asynchronously using Kafka Saga Orchestration
+    // 4. Process order asynchronously using Saga Orchestrator
     try {
-      OrderCreatedEvent orderEvent =
-          OrderCreatedEvent.builder()
-              .orderId(savedOrder.getId())
-              .customerId(savedOrder.getCustomerId())
-              .totalAmount(savedOrder.getTotalAmount())
-              .items(inventoryItems)
-              .build();
-
-      kafkaTemplate.send("order-created-topic", orderEvent);
-      log.info("OrderCreatedEvent sent to Kafka for orderId={}", savedOrder.getId());
+      sagaOrchestrator.startSaga(savedOrder, inventoryItems);
+      log.info("Saga started for orderId={}", savedOrder.getId());
     } catch (Exception e) {
       log.error(
           "Order process failed to start for order {}: {}", savedOrder.getId(), e.getMessage());
