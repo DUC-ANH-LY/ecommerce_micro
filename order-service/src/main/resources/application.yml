@@ -25,8 +25,13 @@ spring:
 server:
   port: 8085
 
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka/
+
 services:
   product-service:
-    url: http://localhost:8080
+    url: http://product-service
   inventory-service:
-    url: http://localhost:8090
+    url: http://inventory-service
