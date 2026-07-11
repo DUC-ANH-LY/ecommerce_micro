@@ -2,6 +2,7 @@ package com.ecommerce.order_service.service.impl;
 
 import com.ecommerce.common.dto.InventoryItemRequest;
 import com.ecommerce.common.event.OrderCreatedEvent;
+import com.ecommerce.order_service.client.ProductClient;
 import com.ecommerce.order_service.dto.request.OrderItemRequest;
 import com.ecommerce.order_service.dto.request.OrderRequest;
 import com.ecommerce.order_service.dto.response.ApiResponse;
@@ -20,12 +21,10 @@ import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClient;
 
 @Service
 @RequiredArgsConstructor
@@ -33,8 +32,7 @@ import org.springframework.web.client.RestClient;
 public class OrderServiceImpl implements OrderService {
 
   private final OrderRepository orderRepository;
-  private final RestClient productServiceRestClient;
-  private final RestClient inventoryServiceRestClient;
+  private final ProductClient productClient;
   private final PaymentService paymentService;
   private final KafkaTemplate<String, Object> kafkaTemplate;
 
@@ -143,12 +141,7 @@ public class OrderServiceImpl implements OrderService {
 
   private ProductResponse fetchProduct(String productId) {
     try {
-      ApiResponse<ProductResponse> response =
-          productServiceRestClient
-              .get()
-              .uri("/api/products/{id}", productId)
-              .retrieve()
-              .body(new ParameterizedTypeReference<ApiResponse<ProductResponse>>() {});
+      ApiResponse<ProductResponse> response = productClient.getProductById(productId);
 
       if (response == null || response.getData() == null) {
         throw new AppException(ErrorCode.PRODUCT_NOT_FOUND);

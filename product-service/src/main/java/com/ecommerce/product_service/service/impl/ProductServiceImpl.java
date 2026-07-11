@@ -1,5 +1,6 @@
 package com.ecommerce.product_service.service.impl;
 
+import com.ecommerce.product_service.client.InventoryClient;
 import com.ecommerce.product_service.dto.request.ProductRequest;
 import com.ecommerce.product_service.dto.response.ApiResponse;
 import com.ecommerce.product_service.dto.response.InventoryResponse;
@@ -29,7 +30,6 @@ import org.springframework.data.elasticsearch.core.mapping.IndexCoordinates;
 import org.springframework.data.elasticsearch.core.query.Query;
 import org.springframework.data.elasticsearch.core.query.StringQuery;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClient;
 
 @Service
 @RequiredArgsConstructor
@@ -42,7 +42,7 @@ public class ProductServiceImpl implements ProductService {
   private final ProductSearchRepository productSearchRepository;
   private final ElasticsearchOperations elasticsearchOperations;
 
-  private final RestClient inventoryServiceRestClient;
+  private final InventoryClient inventoryClient;
 
   @org.springframework.beans.factory.annotation.Autowired
   @org.springframework.context.annotation.Lazy
@@ -214,16 +214,7 @@ public class ProductServiceImpl implements ProductService {
 
   private void updateInventoryStock(String productId, Integer quantity) {
     try {
-      inventoryServiceRestClient
-          .put()
-          .uri(
-              uriBuilder ->
-                  uriBuilder
-                      .path("/api/inventory/{productId}")
-                      .queryParam("quantity", quantity)
-                      .build(productId))
-          .retrieve()
-          .toBodilessEntity();
+      inventoryClient.updateInventoryStock(productId, quantity);
       log.info("Successfully updated stock for product {} to {}", productId, quantity);
     } catch (Exception e) {
       log.error(
@@ -234,14 +225,7 @@ public class ProductServiceImpl implements ProductService {
 
   private Integer getInventoryStock(String productId) {
     try {
-      ApiResponse<InventoryResponse> response =
-          inventoryServiceRestClient
-              .get()
-              .uri("/api/inventory/{productId}", productId)
-              .retrieve()
-              .body(
-                  new org.springframework.core.ParameterizedTypeReference<
-                      ApiResponse<InventoryResponse>>() {});
+      ApiResponse<InventoryResponse> response = inventoryClient.getInventoryStock(productId);
       if (response != null && response.getData() != null) {
         return response.getData().getQuantity();
       }
@@ -259,18 +243,7 @@ public class ProductServiceImpl implements ProductService {
     List<String> productIds = products.stream().map(Product::getId).toList();
     try {
       ApiResponse<List<InventoryResponse>> response =
-          inventoryServiceRestClient
-              .get()
-              .uri(
-                  uriBuilder ->
-                      uriBuilder
-                          .path("/api/inventory/bulk")
-                          .queryParam("productIds", productIds)
-                          .build())
-              .retrieve()
-              .body(
-                  new org.springframework.core.ParameterizedTypeReference<
-                      ApiResponse<List<InventoryResponse>>>() {});
+          inventoryClient.getBulkInventoryStock(productIds);
       if (response != null && response.getData() != null) {
         java.util.Map<String, Integer> stockMap =
             response.getData().stream()
