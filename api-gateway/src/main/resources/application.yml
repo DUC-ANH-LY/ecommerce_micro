@@ -10,15 +10,15 @@ spring:
         - id: product-service
           uri: lb://product-service
           predicates:
-            - Path=/api/v1/products/**, /api/v1/categories/**
+            - Path=/api/products/**, /api/categories/**
         - id: order-service
           uri: lb://order-service
           predicates:
-            - Path=/api/v1/orders/**
+            - Path=/api/orders/**
         - id: inventory-service
           uri: lb://inventory-service
           predicates:
-            - Path=/api/v1/inventory/**
+            - Path=/api/inventory/**
 
 eureka:
   client:
