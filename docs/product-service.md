@@ -32,10 +32,10 @@ sequenceDiagram
     actor Admin
     participant Gateway as API Gateway
     participant Product as Product Service
-    database Mongo as MongoDB
+    participant Mongo as MongoDB
     participant Debezium as Debezium Connector
     participant Kafka as Kafka Broker
-    database ES as Elasticsearch
+    participant ES as Elasticsearch
 
     Admin->>Gateway: POST /api/products (Authorization: Bearer <AdminToken>)
     Gateway->>Product: Forward Request
