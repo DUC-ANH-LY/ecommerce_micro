@@ -54,6 +54,16 @@ cleanup() {
 # Trap Ctrl+C (SIGINT) and SIGTERM to clean up background processes
 trap cleanup SIGINT SIGTERM
 
+# Drop/kill any processes listening on the service ports
+echo -e "${YELLOW}Cleaning up any existing services running on ports (8761, 8080, 8090, 8081, 8085, 8091, 8092, 8093)...${NC}"
+for PORT in 8761 8080 8090 8081 8085 8091 8092 8093; do
+    PID=$(lsof -t -i:$PORT 2>/dev/null)
+    if [ ! -z "$PID" ]; then
+        echo -e "${RED}Killing process $PID on port $PORT...${NC}"
+        kill -9 $PID 2>/dev/null
+    fi
+done
+
 echo -e "${BLUE}Starting Service Registry (Port 8761) in the background...${NC}"
 (cd service-registry && ./gradlew bootRun) &
 PID_REGISTRY=$!
