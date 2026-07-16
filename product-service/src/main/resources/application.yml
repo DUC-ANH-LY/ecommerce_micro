@@ -13,4 +13,15 @@ spring:
     type: redis
 
 server:
-  port: 8080
+  port: 8081
+
+eureka:
+  instance:
+    instance-id: ${spring.application.name}:${random.value}
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka/
+
+services:
+  inventory-service:
+    url: http://inventory-service

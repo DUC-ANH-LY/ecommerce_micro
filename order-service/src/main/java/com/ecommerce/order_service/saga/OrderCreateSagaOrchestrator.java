@@ -25,7 +25,6 @@ public class OrderCreateSagaOrchestrator {
   private final OrderRepository orderRepository;
   private final KafkaTemplate<String, Object> kafkaTemplate;
 
-  @Transactional
   public void startSaga(Order order, List<InventoryItemRequest> inventoryItems) {
     log.info("Starting saga for order: {}", order.getId());
     CheckInventoryCommand command = new CheckInventoryCommand(order.getId(), inventoryItems);

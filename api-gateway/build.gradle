@@ -1,0 +1,47 @@
+plugins {
+	id 'java'
+	alias(libs.plugins.spring.boot)
+	alias(libs.plugins.spring.dependency.management)
+	alias(libs.plugins.spotless)
+}
+
+group = 'com.ecommerce'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(17)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation platform(libs.spring.cloud.dependencies)
+	implementation libs.spring.cloud.starter.gateway
+	implementation libs.spring.cloud.starter.netflix.eureka.client
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+	implementation libs.spring.boot.starter.data.redis.reactive
+	compileOnly libs.lombok
+	annotationProcessor libs.lombok
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
+
+tasks.named('bootRun') {
+	jvmArgs = ["-Xms256m", "-Xmx512m"]
+}
+
+spotless {
+	java {
+		googleJavaFormat('1.17.0')
+		targetExclude("build/**", ".gradle/**")
+	}
+}

@@ -54,11 +54,25 @@ cleanup() {
 # Trap Ctrl+C (SIGINT) and SIGTERM to clean up background processes
 trap cleanup SIGINT SIGTERM
 
+echo -e "${BLUE}Starting Service Registry (Port 8761) in the background...${NC}"
+(cd service-registry && ./gradlew bootRun) &
+PID_REGISTRY=$!
+
+echo -e "${YELLOW}Waiting for Service Registry to be ready...${NC}"
+until nc -z localhost 8761 >/dev/null 2>&1; do
+    sleep 2
+done
+echo -e "${GREEN}Service Registry is ready!${NC}"
+
+echo -e "${BLUE}Starting API Gateway (Port 8080) in the background...${NC}"
+(cd api-gateway && ./gradlew bootRun) &
+PID_GATEWAY=$!
+
 echo -e "${BLUE}Starting Inventory Service (Port 8090) in the background...${NC}"
 (cd inventory-service && ./gradlew bootRun) &
 PID_INVENTORY=$!
 
-echo -e "${BLUE}Starting Product Service (Port 8080) in the background...${NC}"
+echo -e "${BLUE}Starting Product Service (Port 8081) in the background...${NC}"
 (cd product-service && ./gradlew bootRun) &
 PID_PRODUCT=$!
 

@@ -148,7 +148,7 @@ services:
     image: mongo-express:latest
     restart: always
     ports:
-      - '8081:8081'
+      - '8088:8081'
     environment:
       ME_CONFIG_MONGODB_URL: mongodb://mongodb:27017/?replicaSet=rs0
       ME_CONFIG_BASICAUTH: 'false'
@@ -196,6 +196,23 @@ services:
         limits:
           cpus: '0.5'
           memory: 512M
+
+  # Keycloak SSO Server
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0.0
+    command: start-dev --import-realm
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    ports:
+      - '8087:8080'
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
 
 volumes:
   mongodb_data:

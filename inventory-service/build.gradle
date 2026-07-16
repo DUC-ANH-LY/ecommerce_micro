@@ -20,6 +20,8 @@ repositories {
 }
 
 dependencies {
+	implementation platform(libs.spring.cloud.dependencies)
+	implementation libs.spring.cloud.starter.netflix.eureka.client
 	implementation 'com.ecommerce:common:0.0.1-SNAPSHOT'
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	runtimeOnly 'com.mysql:mysql-connector-j'
