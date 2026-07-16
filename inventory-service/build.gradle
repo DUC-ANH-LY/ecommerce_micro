@@ -22,7 +22,7 @@ repositories {
 dependencies {
 	implementation platform(libs.spring.cloud.dependencies)
 	implementation libs.spring.cloud.starter.netflix.eureka.client
-	implementation 'com.ecommerce:common-dto:0.0.1-SNAPSHOT'
+	implementation 'com.ecommerce:common:0.0.1-SNAPSHOT'
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	runtimeOnly 'com.mysql:mysql-connector-j'
 	implementation 'org.springframework.boot:spring-boot-starter-web'
@@ -41,7 +41,7 @@ tasks.named('test') {
 }
 
 tasks.named('bootRun') {
-	jvmArgs = ["-Xms256m", "-Xmx512m"]
+	jvmArgs = ["-Xms128m", "-Xmx256m"]
 }
 
 spotless {

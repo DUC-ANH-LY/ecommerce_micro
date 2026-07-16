@@ -80,6 +80,18 @@ echo -e "${BLUE}Starting Order Service (Port 8085) in the background...${NC}"
 (cd order-service && ./gradlew bootRun) &
 PID_ORDER=$!
 
+echo -e "${BLUE}Starting Payment Service (Port 8091) in the background...${NC}"
+(cd payment-service && ./gradlew bootRun) &
+PID_PAYMENT=$!
+
+echo -e "${BLUE}Starting Customer Service (Port 8092) in the background...${NC}"
+(cd customer-service && ./gradlew bootRun) &
+PID_CUSTOMER=$!
+
+echo -e "${BLUE}Starting Notification Service (Port 8093) in the background...${NC}"
+(cd notification-service && ./gradlew bootRun) &
+PID_NOTIFICATION=$!
+
 echo -e "${GREEN}All services are starting up! Press Ctrl+C to stop them.${NC}"
 
 # Wait for all background jobs to complete

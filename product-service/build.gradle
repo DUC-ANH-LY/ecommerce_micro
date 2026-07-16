@@ -43,7 +43,7 @@ tasks.named('test') {
 }
 
 tasks.named('bootRun') {
-	jvmArgs = ["-Xms256m", "-Xmx512m"]
+	jvmArgs = ["-Xms128m", "-Xmx256m"]
 }
 
 spotless {
