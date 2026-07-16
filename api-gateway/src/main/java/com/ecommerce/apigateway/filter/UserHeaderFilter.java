@@ -1,9 +1,10 @@
 package com.ecommerce.apigateway.filter;
 
+import java.util.Collection;
+import java.util.stream.Collectors;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
-import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -11,9 +12,6 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
-
-import java.util.Collection;
-import java.util.stream.Collectors;
 
 @Component
 public class UserHeaderFilter implements GlobalFilter, Ordered {
@@ -39,16 +37,18 @@ public class UserHeaderFilter implements GlobalFilter, Ordered {
                       .collect(Collectors.toList());
               String rolesStr = String.join(",", roles);
 
-              org.springframework.http.server.reactive.ServerHttpRequest decoratedRequest = 
-                  new org.springframework.http.server.reactive.ServerHttpRequestDecorator(exchange.getRequest()) {
-                      @Override
-                      public org.springframework.http.HttpHeaders getHeaders() {
-                          org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
-                          headers.putAll(super.getHeaders());
-                          headers.set("X-User-Username", username);
-                          headers.set("X-User-Roles", rolesStr);
-                          return headers;
-                      }
+              org.springframework.http.server.reactive.ServerHttpRequest decoratedRequest =
+                  new org.springframework.http.server.reactive.ServerHttpRequestDecorator(
+                      exchange.getRequest()) {
+                    @Override
+                    public org.springframework.http.HttpHeaders getHeaders() {
+                      org.springframework.http.HttpHeaders headers =
+                          new org.springframework.http.HttpHeaders();
+                      headers.putAll(super.getHeaders());
+                      headers.set("X-User-Username", username);
+                      headers.set("X-User-Roles", rolesStr);
+                      return headers;
+                    }
                   };
 
               return exchange.mutate().request(decoratedRequest).build();
