@@ -2,11 +2,10 @@ package com.ecommerce.order_service.infrastructure.client;
 
 import com.ecommerce.order_service.application.port.ProductInfo;
 import com.ecommerce.order_service.application.port.ProductServicePort;
-import com.ecommerce.order_service.client.ProductClient;
-import com.ecommerce.order_service.dto.response.ApiResponse;
-import com.ecommerce.order_service.dto.response.ProductResponse;
-import com.ecommerce.order_service.exception.AppException;
-import com.ecommerce.order_service.exception.ErrorCode;
+import com.ecommerce.order_service.infrastructure.client.dto.ProductResponse;
+import com.ecommerce.order_service.infrastructure.exception.AppException;
+import com.ecommerce.order_service.infrastructure.exception.ErrorCode;
+import com.ecommerce.order_service.infrastructure.web.dto.response.ApiResponse;
 import org.springframework.stereotype.Component;
 
 @Component

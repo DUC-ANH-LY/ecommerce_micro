@@ -1,4 +1,4 @@
-package com.ecommerce.order_service.config;
+package com.ecommerce.order_service.infrastructure.config;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;

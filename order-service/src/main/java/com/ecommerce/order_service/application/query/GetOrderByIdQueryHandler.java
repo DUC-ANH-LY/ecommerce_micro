@@ -15,9 +15,6 @@ public class GetOrderByIdQueryHandler implements QueryHandler<GetOrderByIdQuery,
   public OrderResponse handle(GetOrderByIdQuery query) {
     return orderQueryPort
         .getOrderById(query.id())
-        .orElseThrow(
-            () ->
-                new OrderApplicationException(
-                    "Order not found with id: " + query.id()));
+        .orElseThrow(() -> new OrderApplicationException("Order not found with id: " + query.id()));
   }
 }

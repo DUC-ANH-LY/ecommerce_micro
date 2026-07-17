@@ -18,9 +18,7 @@ public class CompleteOrderCommandHandler implements CommandHandler<CompleteOrder
         orderRepository
             .findById(command.orderId())
             .orElseThrow(
-                () ->
-                    new OrderApplicationException(
-                        "Order not found: " + command.orderId()));
+                () -> new OrderApplicationException("Order not found: " + command.orderId()));
 
     order.complete();
     return orderRepository.save(order);

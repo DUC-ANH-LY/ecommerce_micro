@@ -1,7 +1,7 @@
-package com.ecommerce.order_service.client;
+package com.ecommerce.order_service.infrastructure.client;
 
-import com.ecommerce.order_service.dto.response.ApiResponse;
-import com.ecommerce.order_service.dto.response.ProductResponse;
+import com.ecommerce.order_service.infrastructure.client.dto.ProductResponse;
+import com.ecommerce.order_service.infrastructure.web.dto.response.ApiResponse;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

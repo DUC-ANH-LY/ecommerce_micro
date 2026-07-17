@@ -1,6 +1,5 @@
-package com.ecommerce.order_service.repository;
+package com.ecommerce.order_service.infrastructure.persistence;
 
-import com.ecommerce.order_service.entity.DatabaseSequence;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

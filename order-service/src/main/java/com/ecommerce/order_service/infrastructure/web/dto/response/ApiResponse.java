@@ -1,4 +1,4 @@
-package com.ecommerce.order_service.dto.response;
+package com.ecommerce.order_service.infrastructure.web.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.Map;

@@ -1,4 +1,4 @@
-package com.ecommerce.order_service.exception;
+package com.ecommerce.order_service.infrastructure.exception;
 
 import lombok.Getter;
 

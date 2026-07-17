@@ -10,8 +10,8 @@ import com.ecommerce.order_service.application.query.GetOrdersQuery;
 import com.ecommerce.order_service.application.query.GetOrdersQueryHandler;
 import com.ecommerce.order_service.domain.model.Order;
 import com.ecommerce.order_service.domain.model.OrderStatus;
-import com.ecommerce.order_service.dto.request.OrderRequest;
-import com.ecommerce.order_service.dto.response.ApiResponse;
+import com.ecommerce.order_service.infrastructure.web.dto.request.OrderRequest;
+import com.ecommerce.order_service.infrastructure.web.dto.response.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -88,8 +88,7 @@ public class OrderController {
       order = completeOrderCommandHandler.handle(new CompleteOrderCommand(id));
     } else if (status == OrderStatus.CANCELLED) {
       order =
-          cancelOrderCommandHandler.handle(
-              new CancelOrderCommand(id, "Manually updated via API"));
+          cancelOrderCommandHandler.handle(new CancelOrderCommand(id, "Manually updated via API"));
     } else {
       throw new IllegalArgumentException("Unsupported status transition");
     }

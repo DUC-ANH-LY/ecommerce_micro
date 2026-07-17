@@ -1,4 +1,4 @@
-package com.ecommerce.order_service.dto.response;
+package com.ecommerce.order_service.infrastructure.client.dto;
 
 import java.math.BigDecimal;
 import java.util.Set;

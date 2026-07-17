@@ -1,4 +1,4 @@
-package com.ecommerce.order_service.entity;
+package com.ecommerce.order_service.infrastructure.persistence;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;

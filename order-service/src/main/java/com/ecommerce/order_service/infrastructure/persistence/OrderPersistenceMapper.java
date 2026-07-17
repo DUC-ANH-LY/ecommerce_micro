@@ -2,7 +2,6 @@ package com.ecommerce.order_service.infrastructure.persistence;
 
 import com.ecommerce.order_service.domain.model.Order;
 import com.ecommerce.order_service.domain.model.OrderItem;
-import com.ecommerce.order_service.service.SequenceGeneratorService;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;

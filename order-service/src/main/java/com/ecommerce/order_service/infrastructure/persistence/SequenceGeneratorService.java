@@ -1,7 +1,5 @@
-package com.ecommerce.order_service.service;
+package com.ecommerce.order_service.infrastructure.persistence;
 
-import com.ecommerce.order_service.entity.DatabaseSequence;
-import com.ecommerce.order_service.repository.DatabaseSequenceRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

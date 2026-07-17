@@ -36,8 +36,7 @@ public class KafkaSagaReplyConsumer {
         event.getOrderId(),
         event.getStatus());
     if (sagaOrchestrator instanceof OrderCreateSagaOrchestrator orchestrator) {
-      orchestrator.handlePaymentReply(
-          event.getOrderId(), event.getStatus(), event.getMessage());
+      orchestrator.handlePaymentReply(event.getOrderId(), event.getStatus(), event.getMessage());
     }
   }
 }

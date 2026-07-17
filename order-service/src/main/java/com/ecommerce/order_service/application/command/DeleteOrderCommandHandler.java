@@ -18,9 +18,7 @@ public class DeleteOrderCommandHandler implements CommandHandler<DeleteOrderComm
         orderRepository
             .findById(command.orderId())
             .orElseThrow(
-                () ->
-                    new OrderApplicationException(
-                        "Order not found: " + command.orderId()));
+                () -> new OrderApplicationException("Order not found: " + command.orderId()));
     orderRepository.delete(order);
     return null;
   }
