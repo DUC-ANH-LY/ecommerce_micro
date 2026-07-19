@@ -1,13 +1,10 @@
 package com.ecommerce.order_service.infrastructure.web;
 
-import com.ecommerce.order_service.application.command.*;
-import com.ecommerce.order_service.application.dto.OrderItemResponse;
-import com.ecommerce.order_service.application.dto.OrderResponse;
-import com.ecommerce.order_service.application.dto.PagedResult;
-import com.ecommerce.order_service.application.query.GetOrderByIdQuery;
-import com.ecommerce.order_service.application.query.GetOrderByIdQueryHandler;
-import com.ecommerce.order_service.application.query.GetOrdersQuery;
-import com.ecommerce.order_service.application.query.GetOrdersQueryHandler;
+import com.ecommerce.order_service.application.command.dtos.*;
+import com.ecommerce.order_service.application.command.interfaces.CommandHandler;
+import com.ecommerce.order_service.application.query.dtos.*;
+import com.ecommerce.order_service.application.query.imp.GetOrderByIdQueryHandler;
+import com.ecommerce.order_service.application.query.imp.GetOrdersQueryHandler;
 import com.ecommerce.order_service.domain.model.Order;
 import com.ecommerce.order_service.domain.model.OrderStatus;
 import com.ecommerce.order_service.infrastructure.web.dto.request.OrderRequest;

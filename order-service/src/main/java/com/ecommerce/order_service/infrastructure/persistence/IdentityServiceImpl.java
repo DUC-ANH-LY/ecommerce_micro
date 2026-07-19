@@ -1,6 +1,6 @@
 package com.ecommerce.order_service.infrastructure.persistence;
 
-import com.ecommerce.order_service.application.port.IdentityService;
+import com.ecommerce.order_service.application.port.interfaces.IdentityService;
 import org.springframework.stereotype.Component;
 
 @Component

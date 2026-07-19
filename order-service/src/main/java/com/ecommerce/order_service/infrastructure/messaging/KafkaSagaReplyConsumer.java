@@ -2,8 +2,8 @@ package com.ecommerce.order_service.infrastructure.messaging;
 
 import com.ecommerce.common.reply.InventoryReplyEvent;
 import com.ecommerce.common.reply.PaymentReplyEvent;
-import com.ecommerce.order_service.application.port.OrderSagaOrchestratorPort;
-import com.ecommerce.order_service.application.saga.OrderCreateSagaOrchestrator;
+import com.ecommerce.order_service.application.saga.interfaces.OrderSagaOrchestratorPort;
+import com.ecommerce.order_service.application.saga.imp.OrderCreateSagaOrchestrator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;

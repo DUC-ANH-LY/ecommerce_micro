@@ -1,12 +1,15 @@
 package com.ecommerce.order_service.infrastructure.config;
 
-import com.ecommerce.order_service.application.command.*;
-import com.ecommerce.order_service.application.port.*;
-import com.ecommerce.order_service.application.query.GetOrderByIdQueryHandler;
-import com.ecommerce.order_service.application.query.GetOrdersQueryHandler;
-import com.ecommerce.order_service.application.saga.OrderCreateSagaOrchestrator;
+import com.ecommerce.order_service.application.command.dtos.*;
+import com.ecommerce.order_service.application.command.imp.*;
+import com.ecommerce.order_service.application.command.interfaces.*;
+import com.ecommerce.order_service.application.port.interfaces.*;
+import com.ecommerce.order_service.application.query.imp.GetOrderByIdQueryHandler;
+import com.ecommerce.order_service.application.query.imp.GetOrdersQueryHandler;
+import com.ecommerce.order_service.application.query.interfaces.OrderQueryPort;
+import com.ecommerce.order_service.application.saga.imp.OrderCreateSagaOrchestrator;
+import com.ecommerce.order_service.application.saga.interfaces.OrderSagaOrchestratorPort;
 import com.ecommerce.order_service.domain.model.Order;
-import com.ecommerce.order_service.domain.repository.OrderRepository;
 import com.ecommerce.order_service.infrastructure.persistence.TransactionalCommandHandlerDecorator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

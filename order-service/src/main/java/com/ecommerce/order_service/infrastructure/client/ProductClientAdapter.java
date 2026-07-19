@@ -1,7 +1,7 @@
 package com.ecommerce.order_service.infrastructure.client;
 
-import com.ecommerce.order_service.application.port.ProductInfo;
-import com.ecommerce.order_service.application.port.ProductServicePort;
+import com.ecommerce.order_service.application.port.dtos.ProductInfo;
+import com.ecommerce.order_service.application.port.interfaces.ProductServicePort;
 import com.ecommerce.order_service.infrastructure.client.dto.ProductResponse;
 import com.ecommerce.order_service.infrastructure.exception.AppException;
 import com.ecommerce.order_service.infrastructure.exception.ErrorCode;

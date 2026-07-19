@@ -1,11 +1,11 @@
 package com.ecommerce.order_service.infrastructure.persistence;
 
-import com.ecommerce.order_service.application.dto.OrderItemResponse;
-import com.ecommerce.order_service.application.dto.OrderResponse;
-import com.ecommerce.order_service.application.dto.PagedResult;
-import com.ecommerce.order_service.application.port.OrderQueryPort;
+import com.ecommerce.order_service.application.query.dtos.OrderItemResponse;
+import com.ecommerce.order_service.application.query.dtos.OrderResponse;
+import com.ecommerce.order_service.application.query.dtos.PagedResult;
+import com.ecommerce.order_service.application.query.interfaces.OrderQueryPort;
+import com.ecommerce.order_service.application.port.interfaces.OrderRepository;
 import com.ecommerce.order_service.domain.model.Order;
-import com.ecommerce.order_service.domain.repository.OrderRepository;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;

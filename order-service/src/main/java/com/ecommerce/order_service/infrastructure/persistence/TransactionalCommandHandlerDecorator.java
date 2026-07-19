@@ -1,6 +1,6 @@
 package com.ecommerce.order_service.infrastructure.persistence;
 
-import com.ecommerce.order_service.application.command.CommandHandler;
+import com.ecommerce.order_service.application.command.interfaces.CommandHandler;
 import org.springframework.transaction.support.TransactionTemplate;
 
 public class TransactionalCommandHandlerDecorator<C, R> implements CommandHandler<C, R> {
