@@ -6,6 +6,129 @@
   },
   "item": [
     {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Get User Token (john_doe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.access_token) {",
+                  "    pm.collectionVariables.set(\"user_token\", jsonData.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "client_id",
+                  "value": "ecommerce-client",
+                  "type": "text"
+                },
+                {
+                  "key": "grant_type",
+                  "value": "password",
+                  "type": "text"
+                },
+                {
+                  "key": "username",
+                  "value": "john_doe",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "password",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{keycloak_url}}/realms/ecommerce-realm/protocol/openid-connect/token",
+              "host": ["{{keycloak_url}}"],
+              "path": ["realms", "ecommerce-realm", "protocol", "openid-connect", "token"]
+            },
+            "description": "Acquires an OAuth2 JWT access token for user 'john_doe' (ROLE_USER) from Keycloak."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Admin Token (admin_user)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.access_token) {",
+                  "    pm.collectionVariables.set(\"admin_token\", jsonData.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "client_id",
+                  "value": "ecommerce-client",
+                  "type": "text"
+                },
+                {
+                  "key": "grant_type",
+                  "value": "password",
+                  "type": "text"
+                },
+                {
+                  "key": "username",
+                  "value": "admin_user",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "admin",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{keycloak_url}}/realms/ecommerce-realm/protocol/openid-connect/token",
+              "host": ["{{keycloak_url}}"],
+              "path": ["realms", "ecommerce-realm", "protocol", "openid-connect", "token"]
+            },
+            "description": "Acquires an OAuth2 JWT access token for user 'admin_user' (ROLE_ADMIN) from Keycloak."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "Product Service",
       "item": [
         {
@@ -31,7 +154,17 @@
                   "host": ["{{product_service_url}}"],
                   "path": ["api", "categories"]
                 },
-                "description": "Creates a new product category."
+                "description": "Creates a new product category.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
               },
               "response": []
             },
@@ -83,7 +216,17 @@
                   "host": ["{{product_service_url}}"],
                   "path": ["api", "categories", "1"]
                 },
-                "description": "Updates details of an existing category by its ID."
+                "description": "Updates details of an existing category by its ID.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
               },
               "response": []
             },
@@ -97,7 +240,17 @@
                   "host": ["{{product_service_url}}"],
                   "path": ["api", "categories", "1"]
                 },
-                "description": "Deletes a category from the database by its ID."
+                "description": "Deletes a category from the database by its ID.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
               },
               "response": []
             },
@@ -111,7 +264,17 @@
                   "host": ["{{product_service_url}}"],
                   "path": ["api", "categories", "sync"]
                 },
-                "description": "Synchronizes all category documents from MongoDB to Elasticsearch."
+                "description": "Synchronizes all category documents from MongoDB to Elasticsearch.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
               },
               "response": []
             }
@@ -140,7 +303,17 @@
                   "host": ["{{product_service_url}}"],
                   "path": ["api", "products"]
                 },
-                "description": "Creates a new product."
+                "description": "Creates a new product.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
               },
               "response": []
             },
@@ -230,7 +403,17 @@
                   "host": ["{{product_service_url}}"],
                   "path": ["api", "products", "1"]
                 },
-                "description": "Updates details of an existing product."
+                "description": "Updates details of an existing product.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
               },
               "response": []
             },
@@ -244,7 +427,17 @@
                   "host": ["{{product_service_url}}"],
                   "path": ["api", "products", "1"]
                 },
-                "description": "Deletes a product by its ID."
+                "description": "Deletes a product by its ID.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
               },
               "response": []
             },
@@ -258,7 +451,17 @@
                   "host": ["{{product_service_url}}"],
                   "path": ["api", "products", "sync"]
                 },
-                "description": "Synchronizes all product documents from MongoDB to Elasticsearch."
+                "description": "Synchronizes all product documents from MongoDB to Elasticsearch.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
               },
               "response": []
             }
@@ -289,7 +492,17 @@
               "host": ["{{order_service_url}}"],
               "path": ["api", "orders"]
             },
-            "description": "Creates a new order for a customer with specific products."
+            "description": "Creates a new order for a customer with specific products.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -313,7 +526,17 @@
                 }
               ]
             },
-            "description": "Retrieves a paginated list of all orders."
+            "description": "Retrieves a paginated list of all orders.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -327,7 +550,17 @@
               "host": ["{{order_service_url}}"],
               "path": ["api", "orders", "12345"]
             },
-            "description": "Retrieves details of a specific order by its ID."
+            "description": "Retrieves details of a specific order by its ID.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -348,7 +581,17 @@
                 }
               ]
             },
-            "description": "Updates the status of an existing order."
+            "description": "Updates the status of an existing order.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -362,7 +605,17 @@
               "host": ["{{order_service_url}}"],
               "path": ["api", "orders", "12345"]
             },
-            "description": "Deletes an order from the database by its ID."
+            "description": "Deletes an order from the database by its ID.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         }
@@ -391,7 +644,17 @@
               "host": ["{{inventory_service_url}}"],
               "path": ["api", "inventory", "check-and-deduct"]
             },
-            "description": "Verifies stock availability and deducts quantities atomically. Rollbacks if any item is unavailable."
+            "description": "Verifies stock availability and deducts quantities atomically. Rollbacks if any item is unavailable.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -415,7 +678,17 @@
               "host": ["{{inventory_service_url}}"],
               "path": ["api", "inventory", "refund"]
             },
-            "description": "Adds back quantities of product stock (compensating transaction for cancelled/failed orders)."
+            "description": "Adds back quantities of product stock (compensating transaction for cancelled/failed orders).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -435,7 +708,17 @@
                 }
               ]
             },
-            "description": "Initializes or overrides the stock level for a specific product ID."
+            "description": "Initializes or overrides the stock level for a specific product ID.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -449,7 +732,17 @@
               "host": ["{{inventory_service_url}}"],
               "path": ["api", "inventory", "1"]
             },
-            "description": "Retrieves current available quantity for a product ID."
+            "description": "Retrieves current available quantity for a product ID.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -490,6 +783,21 @@
     {
       "key": "inventory_service_url",
       "value": "http://localhost:8090",
+      "type": "string"
+    },
+    {
+      "key": "keycloak_url",
+      "value": "http://localhost:8087",
+      "type": "string"
+    },
+    {
+      "key": "user_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "admin_token",
+      "value": "",
       "type": "string"
     }
   ]

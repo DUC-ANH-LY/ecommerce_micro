@@ -77,6 +77,11 @@ public class OrderCreateSagaOrchestrator implements OrderSagaOrchestratorPort {
     } else {
       cancelOrderCommandHandler.handle(
           new CancelOrderCommand(order.getId(), "Payment failed: " + message));
+      List<InventoryItemInfo> inventoryItems =
+          order.getItems().stream()
+              .map(item -> new InventoryItemInfo(item.getProductId(), item.getQuantity()))
+              .toList();
+      messageProducer.sendRefundInventoryCommand(order.getId(), inventoryItems);
     }
   }
 }

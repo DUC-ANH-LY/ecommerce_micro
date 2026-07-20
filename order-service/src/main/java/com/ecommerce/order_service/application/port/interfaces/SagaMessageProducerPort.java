@@ -11,5 +11,7 @@ public interface SagaMessageProducerPort {
 
   void sendDeductInventoryCommand(String orderId, List<InventoryItemInfo> items);
 
+  void sendRefundInventoryCommand(String orderId, List<InventoryItemInfo> items);
+
   void sendSendEmailNotificationCommand(String orderId, String customerId);
 }

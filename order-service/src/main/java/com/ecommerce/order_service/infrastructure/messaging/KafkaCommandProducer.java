@@ -3,6 +3,7 @@ package com.ecommerce.order_service.infrastructure.messaging;
 import com.ecommerce.common.command.CheckInventoryCommand;
 import com.ecommerce.common.command.DeductInventoryCommand;
 import com.ecommerce.common.command.ProcessPaymentCommand;
+import com.ecommerce.common.command.RefundInventoryCommand;
 import com.ecommerce.common.command.SendEmailNotificationCommand;
 import com.ecommerce.common.dto.InventoryItemRequest;
 import com.ecommerce.order_service.application.port.dtos.InventoryItemInfo;
@@ -43,6 +44,16 @@ public class KafkaCommandProducer implements SagaMessageProducerPort {
             .toList();
     DeductInventoryCommand command = new DeductInventoryCommand(orderId, requests);
     kafkaTemplate.send("inventory-deduct-commands-topic", command);
+  }
+
+  @Override
+  public void sendRefundInventoryCommand(String orderId, List<InventoryItemInfo> items) {
+    List<InventoryItemRequest> requests =
+        items.stream()
+            .map(item -> new InventoryItemRequest(item.productId(), item.quantity()))
+            .toList();
+    RefundInventoryCommand command = new RefundInventoryCommand(orderId, requests);
+    kafkaTemplate.send("inventory-refund-commands-topic", command);
   }
 
   @Override

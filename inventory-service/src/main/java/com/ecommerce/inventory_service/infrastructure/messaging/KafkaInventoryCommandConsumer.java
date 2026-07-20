@@ -2,6 +2,7 @@ package com.ecommerce.inventory_service.infrastructure.messaging;
 
 import com.ecommerce.common.command.CheckInventoryCommand;
 import com.ecommerce.common.command.DeductInventoryCommand;
+import com.ecommerce.common.command.RefundInventoryCommand;
 import com.ecommerce.common.reply.InventoryReplyEvent;
 import com.ecommerce.inventory_service.application.command.interfaces.CommandHandler;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +18,7 @@ public class KafkaInventoryCommandConsumer {
 
   private final CommandHandler<com.ecommerce.inventory_service.application.command.dtos.CheckInventoryCommand, Void> checkInventoryCommandHandler;
   private final CommandHandler<com.ecommerce.inventory_service.application.command.dtos.DeductInventoryCommand, Void> deductInventoryCommandHandler;
+  private final CommandHandler<com.ecommerce.inventory_service.application.command.dtos.RefundInventoryCommand, Void> refundInventoryCommandHandler;
   private final KafkaTemplate<String, Object> kafkaTemplate;
 
   @KafkaListener(topics = "inventory-check-commands-topic", groupId = "inventory-service-group")
@@ -27,6 +29,11 @@ public class KafkaInventoryCommandConsumer {
   @KafkaListener(topics = "inventory-deduct-commands-topic", groupId = "inventory-service-group")
   public void consumeDeductInventoryCommand(DeductInventoryCommand command) {
     handleDeductInventory(command);
+  }
+
+  @KafkaListener(topics = "inventory-refund-commands-topic", groupId = "inventory-service-group")
+  public void consumeRefundInventoryCommand(RefundInventoryCommand command) {
+    handleRefundInventory(command);
   }
 
   private void handleCheckInventory(CheckInventoryCommand command) {
@@ -64,6 +71,17 @@ public class KafkaInventoryCommandConsumer {
       InventoryReplyEvent response =
           new InventoryReplyEvent(command.getOrderId(), "FAILED", e.getMessage(), "DEDUCT");
       kafkaTemplate.send("inventory-replies-topic", response);
+    }
+  }
+
+  private void handleRefundInventory(RefundInventoryCommand command) {
+    log.info("Received RefundInventoryCommand for order: {}", command.getOrderId());
+    try {
+      refundInventoryCommandHandler.handle(
+          new com.ecommerce.inventory_service.application.command.dtos.RefundInventoryCommand(command.getItems()));
+      log.info("Stock successfully refunded/rolled back for order: {}", command.getOrderId());
+    } catch (Exception e) {
+      log.error("Failed to refund/rollback stock for order: {}", command.getOrderId(), e);
     }
   }
 }

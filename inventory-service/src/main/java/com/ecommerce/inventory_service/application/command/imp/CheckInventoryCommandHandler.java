@@ -22,11 +22,16 @@ public class CheckInventoryCommandHandler implements CommandHandler<CheckInvento
   @Override
   public Void handle(CheckInventoryCommand command) {
     List<InventoryItemRequest> items = command.items();
-    log.info("Checking inventory availability for {} items", items.size());
-    for (InventoryItemRequest item : items) {
+    log.info("Checking and reserving stock availability for {} items", items.size());
+    
+    // Sort items by product ID to prevent database deadlocks under concurrent requests
+    List<InventoryItemRequest> sortedItems =
+        items.stream().sorted(java.util.Comparator.comparing(InventoryItemRequest::getProductId)).toList();
+
+    for (InventoryItemRequest item : sortedItems) {
       Inventory inventory =
           inventoryRepository
-              .findByProductId(item.getProductId())
+              .findByProductIdWithLock(item.getProductId())
               .orElseThrow(
                   () -> {
                     log.error("Inventory record not found for product: {}", item.getProductId());
@@ -41,6 +46,15 @@ public class CheckInventoryCommandHandler implements CommandHandler<CheckInvento
             item.getQuantity());
         throw new InventoryApplicationException(ErrorCode.INSUFFICIENT_STOCK);
       }
+
+      int newQuantity = inventory.getQuantity() - item.getQuantity();
+      inventory.setQuantity(newQuantity);
+      inventoryRepository.save(inventory);
+      log.info(
+          "Successfully reserved {} units of product {}. New stock: {}",
+          item.getQuantity(),
+          item.getProductId(),
+          newQuantity);
     }
     return null;
   }

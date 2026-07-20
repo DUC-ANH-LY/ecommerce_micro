@@ -8,6 +8,8 @@ import com.ecommerce.inventory_service.application.query.dtos.*;
 import com.ecommerce.inventory_service.application.query.imp.*;
 import com.ecommerce.inventory_service.application.query.interfaces.InventoryQueryPort;
 import com.ecommerce.inventory_service.application.query.interfaces.QueryHandler;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import com.ecommerce.inventory_service.infrastructure.lock.DistributedLockCommandHandlerDecorator;
 import com.ecommerce.inventory_service.infrastructure.persistence.TransactionalCommandHandlerDecorator;
 import java.util.List;
 import org.springframework.context.annotation.Bean;
@@ -26,9 +28,20 @@ public class ApplicationConfig {
 
   @Bean
   public CommandHandler<CheckInventoryCommand, Void> checkInventoryCommandHandler(
-      InventoryRepository inventoryRepository, TransactionTemplate transactionTemplate) {
+      InventoryRepository inventoryRepository,
+      TransactionTemplate transactionTemplate,
+      StringRedisTemplate redisTemplate) {
     CheckInventoryCommandHandler rawHandler = new CheckInventoryCommandHandler(inventoryRepository);
-    return new TransactionalCommandHandlerDecorator<>(rawHandler, transactionTemplate);
+    CommandHandler<CheckInventoryCommand, Void> transactionalHandler =
+        new TransactionalCommandHandlerDecorator<>(rawHandler, transactionTemplate);
+    return new DistributedLockCommandHandlerDecorator<>(
+        transactionalHandler,
+        redisTemplate,
+        command -> command.items().stream()
+            .map(com.ecommerce.common.dto.InventoryItemRequest::getProductId)
+            .toList(),
+        5000,
+        2000);
   }
 
   @Bean

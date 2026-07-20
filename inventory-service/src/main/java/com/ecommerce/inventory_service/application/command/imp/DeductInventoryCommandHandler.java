@@ -22,41 +22,7 @@ public class DeductInventoryCommandHandler implements CommandHandler<DeductInven
 
   @Override
   public Void handle(DeductInventoryCommand command) {
-    List<InventoryItemRequest> items = command.items();
-    log.info("Deducting stock for {} items", items.size());
-
-    // Sort items by product ID to prevent database deadlocks under concurrent requests
-    List<InventoryItemRequest> sortedItems =
-        items.stream().sorted(Comparator.comparing(InventoryItemRequest::getProductId)).toList();
-
-    for (InventoryItemRequest item : sortedItems) {
-      Inventory inventory =
-          inventoryRepository
-              .findByProductIdWithLock(item.getProductId())
-              .orElseThrow(
-                  () -> {
-                    log.error("Inventory record not found for product: {}", item.getProductId());
-                    return new InventoryApplicationException(ErrorCode.INVENTORY_NOT_FOUND);
-                  });
-
-      if (inventory.getQuantity() < item.getQuantity()) {
-        log.error(
-            "Insufficient stock during deduction for product {}. Available: {}, Requested: {}",
-            item.getProductId(),
-            inventory.getQuantity(),
-            item.getQuantity());
-        throw new InventoryApplicationException(ErrorCode.INSUFFICIENT_STOCK);
-      }
-
-      int newQuantity = inventory.getQuantity() - item.getQuantity();
-      inventory.setQuantity(newQuantity);
-      inventoryRepository.save(inventory);
-      log.info(
-          "Successfully deducted {} units of product {}. New stock: {}",
-          item.getQuantity(),
-          item.getProductId(),
-          newQuantity);
-    }
+    log.info("DeductInventoryCommand is a no-op because stock was already reserved in the check step for {} items", command.items().size());
     return null;
   }
 }
