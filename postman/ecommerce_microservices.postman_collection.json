@@ -1,0 +1,804 @@
+{
+  "info": {
+    "name": "E-Commerce Microservices",
+    "description": "Postman Collection for E-Commerce Microservices: Product Service (port 8080), Order Service (port 8085), and Inventory Service (port 8090).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Get User Token (john_doe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.access_token) {",
+                  "    pm.collectionVariables.set(\"user_token\", jsonData.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "client_id",
+                  "value": "ecommerce-client",
+                  "type": "text"
+                },
+                {
+                  "key": "grant_type",
+                  "value": "password",
+                  "type": "text"
+                },
+                {
+                  "key": "username",
+                  "value": "john_doe",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "password",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{keycloak_url}}/realms/ecommerce-realm/protocol/openid-connect/token",
+              "host": ["{{keycloak_url}}"],
+              "path": ["realms", "ecommerce-realm", "protocol", "openid-connect", "token"]
+            },
+            "description": "Acquires an OAuth2 JWT access token for user 'john_doe' (ROLE_USER) from Keycloak."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Admin Token (admin_user)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.access_token) {",
+                  "    pm.collectionVariables.set(\"admin_token\", jsonData.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "client_id",
+                  "value": "ecommerce-client",
+                  "type": "text"
+                },
+                {
+                  "key": "grant_type",
+                  "value": "password",
+                  "type": "text"
+                },
+                {
+                  "key": "username",
+                  "value": "admin_user",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "admin",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{keycloak_url}}/realms/ecommerce-realm/protocol/openid-connect/token",
+              "host": ["{{keycloak_url}}"],
+              "path": ["realms", "ecommerce-realm", "protocol", "openid-connect", "token"]
+            },
+            "description": "Acquires an OAuth2 JWT access token for user 'admin_user' (ROLE_ADMIN) from Keycloak."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Product Service",
+      "item": [
+        {
+          "name": "Categories",
+          "item": [
+            {
+              "name": "Create Category",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Electronics\",\n  \"description\": \"Electronic gadgets, devices, and accessories\"\n}"
+                },
+                "url": {
+                  "raw": "{{product_service_url}}/api/categories",
+                  "host": ["{{product_service_url}}"],
+                  "path": ["api", "categories"]
+                },
+                "description": "Creates a new product category.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get All Categories",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{product_service_url}}/api/categories",
+                  "host": ["{{product_service_url}}"],
+                  "path": ["api", "categories"]
+                },
+                "description": "Retrieves all categories from the database."
+              },
+              "response": []
+            },
+            {
+              "name": "Get Category By ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{product_service_url}}/api/categories/1",
+                  "host": ["{{product_service_url}}"],
+                  "path": ["api", "categories", "1"]
+                },
+                "description": "Retrieves details of a specific category by its ID."
+              },
+              "response": []
+            },
+            {
+              "name": "Update Category",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Electronics & Gadgets\",\n  \"description\": \"Updated description for electronics category\"\n}"
+                },
+                "url": {
+                  "raw": "{{product_service_url}}/api/categories/1",
+                  "host": ["{{product_service_url}}"],
+                  "path": ["api", "categories", "1"]
+                },
+                "description": "Updates details of an existing category by its ID.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Category",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{product_service_url}}/api/categories/1",
+                  "host": ["{{product_service_url}}"],
+                  "path": ["api", "categories", "1"]
+                },
+                "description": "Deletes a category from the database by its ID.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Sync Categories to ES",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{product_service_url}}/api/categories/sync",
+                  "host": ["{{product_service_url}}"],
+                  "path": ["api", "categories", "sync"]
+                },
+                "description": "Synchronizes all category documents from MongoDB to Elasticsearch.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Products",
+          "item": [
+            {
+              "name": "Create Product",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"iPhone 15 Pro\",\n  \"description\": \"Latest iPhone with titanium body\",\n  \"price\": 999.99,\n  \"stock\": 50,\n  \"categoryIds\": [\"1\"]\n}"
+                },
+                "url": {
+                  "raw": "{{product_service_url}}/api/products",
+                  "host": ["{{product_service_url}}"],
+                  "path": ["api", "products"]
+                },
+                "description": "Creates a new product.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get All Products",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{product_service_url}}/api/products?page=0&size=20",
+                  "host": ["{{product_service_url}}"],
+                  "path": ["api", "products"],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "Retrieves a paginated list of all products."
+              },
+              "response": []
+            },
+            {
+              "name": "Get Product By ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{product_service_url}}/api/products/1",
+                  "host": ["{{product_service_url}}"],
+                  "path": ["api", "products", "1"]
+                },
+                "description": "Retrieves details of a specific product by its ID."
+              },
+              "response": []
+            },
+            {
+              "name": "Search Products",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{product_service_url}}/api/products/search?keyword=iPhone&page=0&size=20",
+                  "host": ["{{product_service_url}}"],
+                  "path": ["api", "products", "search"],
+                  "query": [
+                    {
+                      "key": "keyword",
+                      "value": "iPhone"
+                    },
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "Searches products by keyword in Elasticsearch."
+              },
+              "response": []
+            },
+            {
+              "name": "Update Product",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"iPhone 15 Pro Max\",\n  \"description\": \"Latest iPhone with titanium body and 5x camera zoom\",\n  \"price\": 1199.99,\n  \"stock\": 30,\n  \"categoryIds\": [\"1\"]\n}"
+                },
+                "url": {
+                  "raw": "{{product_service_url}}/api/products/1",
+                  "host": ["{{product_service_url}}"],
+                  "path": ["api", "products", "1"]
+                },
+                "description": "Updates details of an existing product.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Product",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{product_service_url}}/api/products/1",
+                  "host": ["{{product_service_url}}"],
+                  "path": ["api", "products", "1"]
+                },
+                "description": "Deletes a product by its ID.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Sync Products to ES",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{product_service_url}}/api/products/sync",
+                  "host": ["{{product_service_url}}"],
+                  "path": ["api", "products", "sync"]
+                },
+                "description": "Synchronizes all product documents from MongoDB to Elasticsearch.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Order Service",
+      "item": [
+        {
+          "name": "Create Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"customer_12345\",\n  \"items\": [\n    {\n      \"productId\": \"1\",\n      \"quantity\": 2\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{order_service_url}}/api/orders",
+              "host": ["{{order_service_url}}"],
+              "path": ["api", "orders"]
+            },
+            "description": "Creates a new order for a customer with specific products.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{order_service_url}}/api/orders?page=0&size=20",
+              "host": ["{{order_service_url}}"],
+              "path": ["api", "orders"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Retrieves a paginated list of all orders.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Order By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{order_service_url}}/api/orders/12345",
+              "host": ["{{order_service_url}}"],
+              "path": ["api", "orders", "12345"]
+            },
+            "description": "Retrieves details of a specific order by its ID.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Order Status",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{order_service_url}}/api/orders/12345/status?status=COMPLETED",
+              "host": ["{{order_service_url}}"],
+              "path": ["api", "orders", "12345", "status"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "COMPLETED",
+                  "description": "New status for the order (e.g., PENDING, PROCESSING, COMPLETED, CANCELLED)"
+                }
+              ]
+            },
+            "description": "Updates the status of an existing order.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Order",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{order_service_url}}/api/orders/12345",
+              "host": ["{{order_service_url}}"],
+              "path": ["api", "orders", "12345"]
+            },
+            "description": "Deletes an order from the database by its ID.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Inventory Service",
+      "item": [
+        {
+          "name": "Check and Deduct Stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"productId\": \"1\",\n    \"quantity\": 2\n  }\n]"
+            },
+            "url": {
+              "raw": "{{inventory_service_url}}/api/inventory/check-and-deduct",
+              "host": ["{{inventory_service_url}}"],
+              "path": ["api", "inventory", "check-and-deduct"]
+            },
+            "description": "Verifies stock availability and deducts quantities atomically. Rollbacks if any item is unavailable.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Refund Stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"productId\": \"1\",\n    \"quantity\": 2\n  }\n]"
+            },
+            "url": {
+              "raw": "{{inventory_service_url}}/api/inventory/refund",
+              "host": ["{{inventory_service_url}}"],
+              "path": ["api", "inventory", "refund"]
+            },
+            "description": "Adds back quantities of product stock (compensating transaction for cancelled/failed orders).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Stock",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{inventory_service_url}}/api/inventory/1?quantity=50",
+              "host": ["{{inventory_service_url}}"],
+              "path": ["api", "inventory", "1"],
+              "query": [
+                {
+                  "key": "quantity",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "Initializes or overrides the stock level for a specific product ID.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Product Stock",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{inventory_service_url}}/api/inventory/1",
+              "host": ["{{inventory_service_url}}"],
+              "path": ["api", "inventory", "1"]
+            },
+            "description": "Retrieves current available quantity for a product ID.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Stock for Multiple Products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{inventory_service_url}}/api/inventory/bulk?productIds=1,2",
+              "host": ["{{inventory_service_url}}"],
+              "path": ["api", "inventory", "bulk"],
+              "query": [
+                {
+                  "key": "productIds",
+                  "value": "1,2"
+                }
+              ]
+            },
+            "description": "Retrieves stock quantities for a list of product IDs in a single batch request."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "product_service_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "order_service_url",
+      "value": "http://localhost:8085",
+      "type": "string"
+    },
+    {
+      "key": "inventory_service_url",
+      "value": "http://localhost:8090",
+      "type": "string"
+    },
+    {
+      "key": "keycloak_url",
+      "value": "http://localhost:8087",
+      "type": "string"
+    },
+    {
+      "key": "user_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "admin_token",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
