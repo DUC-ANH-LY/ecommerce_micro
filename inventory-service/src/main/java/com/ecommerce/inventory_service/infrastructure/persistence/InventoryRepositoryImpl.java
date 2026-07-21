@@ -28,13 +28,15 @@ public class InventoryRepositoryImpl implements InventoryRepository, InventoryQu
 
   @Override
   public Optional<Inventory> findByProductId(String productId) {
-    return inventoryJpaRepository.findByProductId(productId)
+    return inventoryJpaRepository
+        .findByProductId(productId)
         .map(InventoryPersistenceMapper::toDomain);
   }
 
   @Override
   public Optional<Inventory> findByProductIdWithLock(String productId) {
-    return inventoryJpaRepository.findByProductIdWithLock(productId)
+    return inventoryJpaRepository
+        .findByProductIdWithLock(productId)
         .map(InventoryPersistenceMapper::toDomain);
   }
 
@@ -60,7 +62,9 @@ public class InventoryRepositoryImpl implements InventoryRepository, InventoryQu
     List<InventoryJpaEntity> inventories = inventoryJpaRepository.findByProductIdIn(productIds);
     Map<String, Integer> stockMap =
         inventories.stream()
-            .collect(Collectors.toMap(InventoryJpaEntity::getProductId, InventoryJpaEntity::getQuantity));
+            .collect(
+                Collectors.toMap(
+                    InventoryJpaEntity::getProductId, InventoryJpaEntity::getQuantity));
 
     return productIds.stream()
         .map(id -> new InventoryResponse(id, stockMap.getOrDefault(id, 0)))
