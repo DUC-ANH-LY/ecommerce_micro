@@ -35,6 +35,10 @@ spring:
           uri: lb://inventory-service
           predicates:
             - Path=/api/inventory/**
+        - id: customer-service
+          uri: lb://customer-service
+          predicates:
+            - Path=/api/customers/**, /api/auth/**
 
 eureka:
   client:
@@ -42,3 +46,11 @@ eureka:
       defaultZone: http://localhost:8761/eureka/
   instance:
     prefer-ip-address: true
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: 'http://localhost:9411/api/v2/spans'

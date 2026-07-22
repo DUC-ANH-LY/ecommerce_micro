@@ -25,3 +25,19 @@ spring:
 
 server:
   port: 8092
+
+keycloak:
+  server-url: http://localhost:8087
+  realm: ecommerce-realm
+  client-id: ecommerce-client
+  admin:
+    username: admin
+    password: admin
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: 'http://localhost:9411/api/v2/spans'
