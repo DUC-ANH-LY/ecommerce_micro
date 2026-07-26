@@ -1,0 +1,46 @@
+global:
+  scrape_interval: 15s # How frequently to scrape targets
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'spring-boot-microservices'
+    metrics_path: '/actuator/prometheus'
+    # Assuming services are running on the host machine (not in Docker),
+    # use host.docker.internal to allow Prometheus to reach them.
+    # Update the ports based on your actual service ports!
+    static_configs:
+      - targets: ['host.docker.internal:8080']
+        labels:
+          application: 'api-gateway'
+          service: 'api-gateway'
+      - targets: ['host.docker.internal:8081']
+        labels:
+          application: 'product-service'
+          service: 'product-service'
+      - targets: ['host.docker.internal:8085']
+        labels:
+          application: 'order-service'
+          service: 'order-service'
+      - targets: ['host.docker.internal:8090']
+        labels:
+          application: 'inventory-service'
+          service: 'inventory-service'
+      - targets: ['host.docker.internal:8091']
+        labels:
+          application: 'payment-service'
+          service: 'payment-service'
+      - targets: ['host.docker.internal:8092']
+        labels:
+          application: 'customer-service'
+          service: 'customer-service'
+      - targets: ['host.docker.internal:8093']
+        labels:
+          application: 'notification-service'
+          service: 'notification-service'
+      - targets: ['host.docker.internal:8761']
+        labels:
+          application: 'service-registry'
+          service: 'service-registry'

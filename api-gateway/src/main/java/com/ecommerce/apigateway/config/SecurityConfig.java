@@ -30,8 +30,8 @@ public class SecurityConfig {
         .authorizeExchange(
             exchanges ->
                 exchanges
-                    // Public routes (Swagger/OAS)
-                    .pathMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-resources/**")
+                    // Public routes (Swagger/OAS and Actuator)
+                    .pathMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-resources/**", "/actuator/**")
                     .permitAll()
                     // Public Product/Category GET requests
                     .pathMatchers(HttpMethod.GET, "/api/products/**", "/api/categories/**")
@@ -45,8 +45,15 @@ public class SecurityConfig {
                     .pathMatchers(HttpMethod.DELETE, "/api/products/**", "/api/categories/**")
                     .hasRole("ADMIN")
 
+                    // Public Customer registration / authentication endpoints
+                    .pathMatchers(
+                        HttpMethod.POST, "/api/customers/register", "/api/customers/login")
+                    .permitAll()
+                    .pathMatchers("/api/auth/**")
+                    .permitAll()
+
                     // Customer / User routes
-                    .pathMatchers("/api/orders/**")
+                    .pathMatchers("/api/orders/**", "/api/customers/**")
                     .hasAnyRole("USER", "ADMIN")
 
                     // Inventory management: Admin only

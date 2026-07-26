@@ -1,0 +1,208 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: Spring Boot Alerts
+    folder: Spring Boot Alerts
+    interval: 1m
+    rules:
+      - uid: service-down
+        title: Service Down
+        condition: C
+        noDataState: OK
+        execErrState: OK
+        for: 1m
+        annotations:
+          summary: '🚨 *SERVICE DOWN*'
+          description: |
+            🚨 *SERVICE DOWN*
+
+            🔴 Severity: Critical
+            📦 Service: {{ or $labels.service $labels.application $labels.instance "order-service" }}
+            🌍 Environment: Production
+            🖥️ Host: {{ or $labels.instance "node-01" }}
+            📍 Region: ap-southeast-1
+
+            Status: DOWN
+            Started: 2026-07-26 10:15 UTC
+
+            Possible Impact
+            • API unavailable
+            • Requests failing
+            • Customer checkout interrupted
+
+            Quick Links
+            📊 Grafana: https://grafana.company.com/d/service
+            📄 Logs: https://kibana.company.com
+            🔍 Traces: https://jaeger.company.com
+
+            @backend-oncall
+          recovery_message: |
+            ✅ *SERVICE RECOVERED*
+
+            🟢 Severity: Info
+            📦 Service: {{ or $labels.service $labels.application $labels.instance "order-service" }}
+            🌍 Environment: Production
+            🖥️ Host: {{ or $labels.instance "node-01" }}
+
+            Status: UP
+            Recovered At: 2026-07-26 10:25 UTC
+            Downtime: 10 minutes
+
+            Current Health
+            ✔ CPU: 31%
+            ✔ Memory: 48%
+            ✔ Response Time: 58 ms
+
+            Good job team 🎉
+        labels:
+          severity: critical
+        data:
+          - refId: A
+            datasourceUid: Prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: up
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              expression: A
+              type: reduce
+              reducer: last
+              refId: B
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              expression: $B == 0
+              type: math
+              refId: C
+
+      - uid: high-cpu
+        title: High CPU Usage (>90%)
+        condition: C
+        noDataState: OK
+        execErrState: OK
+        for: 3m
+        annotations:
+          summary: '🔥 *HIGH CPU USAGE*'
+          description: |
+            🔥 *HIGH CPU USAGE*
+
+            🟠 Severity: Warning
+
+            📦 Service: {{ or $labels.service $labels.application $labels.instance "payment-service" }}
+            🌍 Environment: Production
+            🖥️ Host: {{ or $labels.instance "node-03" }}
+
+            CPU Usage
+            Current: 94%
+            Threshold: 90%
+
+            Memory
+            Current: 62%
+
+            Top Endpoint
+            POST /payments
+
+            Recommendations
+            • Check traffic spike
+            • Review recent deployment
+            • Scale replicas if necessary
+
+            📊 Dashboard:
+            https://grafana.company.com
+
+            @backend-oncall
+        labels:
+          severity: warning
+        data:
+          - refId: A
+            datasourceUid: Prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: system_cpu_usage > 0.9
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              expression: A
+              type: reduce
+              reducer: last
+              refId: B
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              expression: $B > 0
+              type: math
+              refId: C
+
+      - uid: high-ram
+        title: High Memory Usage (>90%)
+        condition: C
+        noDataState: OK
+        execErrState: OK
+        for: 3m
+        annotations:
+          summary: '🧠 *HIGH MEMORY USAGE*'
+          description: |
+            🧠 *HIGH MEMORY USAGE*
+
+            🟠 Severity: Warning
+
+            📦 Service: {{ or $labels.service $labels.application $labels.instance "inventory-service" }}
+            🌍 Environment: Production
+            🖥️ Host: {{ or $labels.instance "node-02" }}
+
+            Memory Usage
+            Current: 91%
+            Threshold: 90%
+
+            CPU
+            Current: 42%
+
+            Heap
+            Used: 3.8 GB
+            Max: 4 GB
+
+            Possible Causes
+            • Memory leak
+            • Cache growth
+            • Large batch processing
+
+            Recommended Actions
+            • Review heap metrics
+            • Check GC logs
+            • Restart only if necessary
+
+            📊 Dashboard:
+            https://grafana.company.com
+
+            @backend-oncall
+        labels:
+          severity: warning
+        data:
+          - refId: A
+            datasourceUid: Prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: jvm_memory_used_bytes{area="heap"} / jvm_memory_max_bytes{area="heap"} > 0.9
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              expression: A
+              type: reduce
+              reducer: last
+              refId: B
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              expression: $B > 0
+              type: math
+              refId: C

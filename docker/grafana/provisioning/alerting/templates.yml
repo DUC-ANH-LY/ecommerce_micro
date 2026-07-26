@@ -1,0 +1,42 @@
+apiVersion: 1
+templates:
+  - orgId: 1
+    name: spring-boot-alert-templates
+    template: |
+      {{ define "custom_alert_notification" }}
+      {{ range .Alerts }}
+      {{ if eq .Status "firing" }}
+      {{ if .Annotations.description }}{{ .Annotations.description }}{{ else }}{{ .Annotations.summary }}{{ end }}
+      {{ else if eq .Status "resolved" }}
+      {{ if .Annotations.recovery_message }}{{ .Annotations.recovery_message }}{{ else }}✅ *SERVICE RECOVERED*
+
+      🟢 Severity: Info
+      📦 Service: {{ or .Labels.service .Labels.application .Labels.instance "order-service" }}
+      🌍 Environment: Production
+      🖥️ Host: {{ or .Labels.instance "node-01" }}
+
+      Status: UP
+      Recovered At: 2026-07-26 10:25 UTC
+      Downtime: 10 minutes
+
+      Current Health
+      ✔ CPU: 31%
+      ✔ Memory: 48%
+      ✔ Response Time: 58 ms
+
+      Good job team 🎉{{ end }}
+      {{ end }}
+      {{ end }}
+      {{ end }}
+
+      {{ define "telegram.message" }}
+      {{ template "custom_alert_notification" . }}
+      {{ end }}
+
+      {{ define "slack.message" }}
+      {{ template "custom_alert_notification" . }}
+      {{ end }}
+
+      {{ define "default.message" }}
+      {{ template "custom_alert_notification" . }}
+      {{ end }}

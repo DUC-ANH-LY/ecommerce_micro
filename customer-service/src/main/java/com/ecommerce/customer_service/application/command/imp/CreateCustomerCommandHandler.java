@@ -5,7 +5,8 @@ import com.ecommerce.customer_service.application.command.interfaces.CommandHand
 import com.ecommerce.customer_service.application.port.interfaces.CustomerRepository;
 import com.ecommerce.customer_service.domain.model.Customer;
 
-public class CreateCustomerCommandHandler implements CommandHandler<CreateCustomerCommand, Customer> {
+public class CreateCustomerCommandHandler
+    implements CommandHandler<CreateCustomerCommand, Customer> {
 
   private final CustomerRepository customerRepository;
 
@@ -18,8 +19,10 @@ public class CreateCustomerCommandHandler implements CommandHandler<CreateCustom
     Customer customer =
         Customer.builder()
             .id(command.id())
-            .name(command.name())
+            .username(command.username())
             .email(command.email())
+            .firstName(command.firstName())
+            .lastName(command.lastName())
             .build();
     return customerRepository.save(customer);
   }

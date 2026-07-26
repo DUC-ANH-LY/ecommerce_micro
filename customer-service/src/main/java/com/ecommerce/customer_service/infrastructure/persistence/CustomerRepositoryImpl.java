@@ -26,6 +26,16 @@ public class CustomerRepositoryImpl implements CustomerRepository, CustomerQuery
   }
 
   @Override
+  public Optional<Customer> findByUsername(String username) {
+    return customerJpaRepository.findByUsername(username).map(CustomerPersistenceMapper::toDomain);
+  }
+
+  @Override
+  public Optional<Customer> findByEmail(String email) {
+    return customerJpaRepository.findByEmail(email).map(CustomerPersistenceMapper::toDomain);
+  }
+
+  @Override
   public Optional<Customer> getCustomer(String id) {
     return findById(id);
   }

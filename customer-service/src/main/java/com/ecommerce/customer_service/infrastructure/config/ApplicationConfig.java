@@ -30,4 +30,9 @@ public class ApplicationConfig {
       CustomerQueryPort customerQueryPort) {
     return new GetCustomerQueryHandler(customerQueryPort);
   }
+
+  @Bean
+  public org.springframework.web.client.RestTemplate restTemplate() {
+    return new org.springframework.web.client.RestTemplate();
+  }
 }

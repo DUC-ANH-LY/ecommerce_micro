@@ -45,7 +45,8 @@ Click a service to view its detailed documentation, technical specifications, da
 - 🎒 **[Inventory Service (`inventory-service`)](inventory-service.md)**: Stock reservation, allocation, and tracking.
 - 💳 **[Payment Service (`payment-service`)](payment-service.md)**: Transaction charging simulation and resolution.
 - ✉️ **[Notification Service (`notification-service`)](notification-service.md)**: Asynchronous consumer for dispatching transaction emails.
-- 👤 **[Customer Service (`customer-service`)](customer-service.md)**: User profiles, registration, and addresses.
+- 👤 **[Customer Service (`customer-service`)](customer-service.md)**: User profiles, Keycloak user registration/login proxying, and identity management.
+- 🔐 **[Auth Architecture & Flow (`auth-design-flow`)](auth-design-flow.md)**: Detailed Keycloak OAuth2/OIDC SSO, registration flow, JWT verification, and verification steps.
 - ⚙️ **[Common Module (`common`)](https://github.com/DUC-ANH-LY/ecommerce_micro/tree/main/common)**: Shared libraries, DTOs, and schemas.
 
 ### Infrastructure & Registry

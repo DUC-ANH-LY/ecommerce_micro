@@ -1,0 +1,3 @@
+{"id":"microservices-logs-view","type":"index-pattern","attributes":{"title":"*-logs-*","name":"📝 Centralized Microservice Logs","timeFieldName":"@timestamp"}}
+{"id":"products-view","type":"index-pattern","attributes":{"title":"products*","name":"🛍️ Products Index"}}
+{"id":"categories-view","type":"index-pattern","attributes":{"title":"categories*","name":"📁 Categories Index"}}

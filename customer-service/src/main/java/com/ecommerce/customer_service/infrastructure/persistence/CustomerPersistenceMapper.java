@@ -10,8 +10,14 @@ public class CustomerPersistenceMapper {
     }
     return Customer.builder()
         .id(entity.getId())
-        .name(entity.getName())
+        .username(entity.getUsername())
         .email(entity.getEmail())
+        .firstName(entity.getFirstName())
+        .lastName(entity.getLastName())
+        .phoneNumber(entity.getPhoneNumber())
+        .address(entity.getAddress())
+        .createdAt(entity.getCreatedAt())
+        .updatedAt(entity.getUpdatedAt())
         .build();
   }
 
@@ -21,8 +27,14 @@ public class CustomerPersistenceMapper {
     }
     return CustomerJpaEntity.builder()
         .id(domain.getId())
-        .name(domain.getName())
+        .username(domain.getUsername())
         .email(domain.getEmail())
+        .firstName(domain.getFirstName())
+        .lastName(domain.getLastName())
+        .phoneNumber(domain.getPhoneNumber())
+        .address(domain.getAddress())
+        .createdAt(domain.getCreatedAt())
+        .updatedAt(domain.getUpdatedAt())
         .build();
   }
 }

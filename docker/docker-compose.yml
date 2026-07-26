@@ -114,6 +114,9 @@ services:
     image: docker.elastic.co/kibana/kibana:8.10.2
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    volumes:
+      - ./kibana/kibana.yml:/usr/share/kibana/config/kibana.yml:ro
+      - ./kibana/provisioning:/usr/share/kibana/config/provisioning:ro
     ports:
       - '5601:5601'
     depends_on:
@@ -123,6 +126,20 @@ services:
         limits:
           cpus: '0.25'
           memory: 512M
+
+  # Kibana Init (Automated Data Views Provisioning)
+  kibana-init:
+    image: curlimages/curl:latest
+    depends_on:
+      - kibana
+    volumes:
+      - ./kibana/provisioning:/usr/share/kibana/config/provisioning:ro
+    command: ['sh', '/usr/share/kibana/config/provisioning/import.sh']
+    deploy:
+      resources:
+        limits:
+          cpus: '0.1'
+          memory: 64M
 
   # Logstash
   logstash:
@@ -214,9 +231,62 @@ services:
           cpus: '1'
           memory: 1G
 
+  # Zipkin
+  zipkin:
+    image: openzipkin/zipkin:latest
+    ports:
+      - '9411:9411'
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  # Prometheus
+  prometheus:
+    image: prom/prometheus:latest
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    ports:
+      - '9090:9090'
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  # Grafana
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - '3000:3000'
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/provisioning/alerting:/etc/grafana/provisioning/alerting:ro
+    depends_on:
+      - prometheus
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
 volumes:
   mongodb_data:
   redis_data:
   elasticsearch_data:
   kafka_data:
   mysql_data:
+  prometheus_data:
+  grafana_data:

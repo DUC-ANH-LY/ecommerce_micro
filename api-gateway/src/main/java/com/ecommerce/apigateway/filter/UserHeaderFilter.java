@@ -29,6 +29,7 @@ public class UserHeaderFilter implements GlobalFilter, Ordered {
         .map(
             authenticationToken -> {
               Jwt jwt = authenticationToken.getToken();
+              String userId = jwt.getSubject();
               String username = jwt.getClaimAsString("preferred_username");
 
               Collection<String> roles =
@@ -45,7 +46,8 @@ public class UserHeaderFilter implements GlobalFilter, Ordered {
                       org.springframework.http.HttpHeaders headers =
                           new org.springframework.http.HttpHeaders();
                       headers.putAll(super.getHeaders());
-                      headers.set("X-User-Username", username);
+                      headers.set("X-User-Id", userId != null ? userId : "");
+                      headers.set("X-User-Username", username != null ? username : "");
                       headers.set("X-User-Roles", rolesStr);
                       return headers;
                     }
