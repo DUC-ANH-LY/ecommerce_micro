@@ -158,3 +158,12 @@ If a local transaction fails, the orchestrator triggers compensating actions to 
 | **Inventory Verification** | Out of stock                | Order status updated to `CANCELLED`.                                                                                           |
 | **Payment Authorization**  | Insufficient funds          | Order status updated to `CANCELLED`.                                                                                           |
 | **Stock Deduction**        | DB failure during deduction | Order status updated to `CANCELLED`. _(In a strict saga, a refund command would also be dispatched if payment had succeeded)._ |
+
+---
+
+## 6. Resilience & Exactly-Once Processing (Outbox & Inbox Patterns)
+
+To prevent distributed race conditions, dual-write failures, and duplicate processing during network retries or container restarts, the Create Order Saga integrates the **Transactional Outbox** and **Idempotent Inbox** patterns.
+
+For the complete architectural diagrams, MySQL schema definitions, row-level locking strategies, and phased implementation roadmap, refer to the official design guide:
+👉 **[Transactional Outbox & Inbox Pattern for Create Order Saga](file:///home/ducanh/Downloads/ecommerce_micro/docs/outbox_pattern_create_order_saga.md)**

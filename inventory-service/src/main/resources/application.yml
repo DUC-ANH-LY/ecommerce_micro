@@ -51,3 +51,10 @@ management:
   metrics:
     tags:
       application: ${spring.application.name}
+
+outbox:
+  cdc:
+    enabled: true
+  relay:
+    polling:
+      enabled: false

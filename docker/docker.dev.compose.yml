@@ -91,6 +91,7 @@ services:
     environment:
       CONNECT_BOOTSTRAP_SERVERS: 'kafka:9092'
       CONNECT_REST_ADVERTISED_HOST_NAME: 'kafka-connect'
+      CONNECT_REST_PORT: 8083
       CONNECT_GROUP_ID: 'compose-connect-group'
       CONNECT_CONFIG_STORAGE_TOPIC: 'kafka-cdc-config'
       CONNECT_CONFIG_STORAGE_REPLICATION_FACTOR: 1
@@ -100,7 +101,9 @@ services:
       CONNECT_STATUS_STORAGE_TOPIC: 'kafka-cdc-status'
       CONNECT_STATUS_STORAGE_REPLICATION_FACTOR: 1
       CONNECT_KEY_CONVERTER: 'org.apache.kafka.connect.json.JsonConverter'
+      CONNECT_KEY_CONVERTER_SCHEMAS_ENABLE: 'false'
       CONNECT_VALUE_CONVERTER: 'org.apache.kafka.connect.json.JsonConverter'
+      CONNECT_VALUE_CONVERTER_SCHEMAS_ENABLE: 'false'
       CONNECT_PLUGIN_PATH: '/usr/share/java,/usr/share/confluent-hub-components'
       KAFKA_OPTS: '-Xms256m -Xmx256m'
     depends_on:
@@ -112,6 +115,31 @@ services:
         limits:
           cpus: '0.5'
           memory: 512M
+
+  # Automated Debezium Outbox Connector Provisioner
+  debezium-init:
+    image: curlimages/curl:latest
+    depends_on:
+      - kafka-connect
+      - mysql
+    volumes:
+      - ./debezium-mysql-outbox-connector.json:/config/connector.json:ro
+    command: >
+      sh -c "
+        echo 'Waiting for Kafka Connect to be ready...';
+        while ! curl -s -f http://kafka-connect:8083/connectors > /dev/null 2>&1; do sleep 3; echo 'Waiting for http://kafka-connect:8083...'; done;
+        echo 'Registering Debezium Outbox connector...';
+        curl -s -X DELETE http://kafka-connect:8083/connectors/debezium-mysql-outbox-connector > /dev/null 2>&1 || true;
+        sleep 2;
+        curl -X POST -H 'Content-Type: application/json' --data @/config/connector.json http://kafka-connect:8083/connectors;
+        echo '';
+        echo 'Connector provisioned successfully!';
+      "
+    deploy:
+      resources:
+        limits:
+          cpus: '0.1'
+          memory: 64M
 
   # Kibana
   kibana:
@@ -186,6 +214,14 @@ services:
   # MySQL Database
   mysql:
     image: mysql:8.0
+    command:
+      [
+        '--server-id=1',
+        '--log-bin=mysql-bin',
+        '--binlog-format=ROW',
+        '--binlog-row-image=FULL',
+        '--default-authentication-plugin=mysql_native_password',
+      ]
     ports:
       - '3307:3306'
     environment:

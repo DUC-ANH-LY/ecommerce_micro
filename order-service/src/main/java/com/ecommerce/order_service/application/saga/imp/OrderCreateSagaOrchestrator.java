@@ -9,6 +9,7 @@ import com.ecommerce.order_service.application.port.interfaces.SagaMessageProduc
 import com.ecommerce.order_service.domain.model.Order;
 import com.ecommerce.order_service.application.port.interfaces.OrderRepository;
 import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
 
 public class OrderCreateSagaOrchestrator implements OrderSagaOrchestratorPort {
 
@@ -29,6 +30,7 @@ public class OrderCreateSagaOrchestrator implements OrderSagaOrchestratorPort {
   }
 
   @Override
+  @Transactional
   public void startSaga(Order order) {
     List<InventoryItemInfo> inventoryItems =
         order.getItems().stream()
@@ -37,6 +39,7 @@ public class OrderCreateSagaOrchestrator implements OrderSagaOrchestratorPort {
     messageProducer.sendCheckInventoryCommand(order.getId(), inventoryItems);
   }
 
+  @Transactional
   public void handleInventoryReply(String orderId, String step, String status, String message) {
     Order order = orderRepository.findById(orderId).orElse(null);
     if (order == null) {
@@ -62,6 +65,7 @@ public class OrderCreateSagaOrchestrator implements OrderSagaOrchestratorPort {
     }
   }
 
+  @Transactional
   public void handlePaymentReply(String orderId, String status, String message) {
     Order order = orderRepository.findById(orderId).orElse(null);
     if (order == null) {

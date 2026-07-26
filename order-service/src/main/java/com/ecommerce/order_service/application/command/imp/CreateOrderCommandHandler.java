@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
 
 public class CreateOrderCommandHandler implements CommandHandler<CreateOrderCommand, Order> {
 
@@ -35,6 +36,7 @@ public class CreateOrderCommandHandler implements CommandHandler<CreateOrderComm
   }
 
   @Override
+  @Transactional
   public Order handle(CreateOrderCommand command) {
     String orderId = identityService.generateOrderId();
 
