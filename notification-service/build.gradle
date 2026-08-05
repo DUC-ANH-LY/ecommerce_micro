@@ -35,6 +35,11 @@ dependencies {
 	implementation 'io.micrometer:micrometer-registry-prometheus'
 	implementation 'io.micrometer:micrometer-tracing-bridge-brave'
 	implementation 'io.zipkin.reporter2:zipkin-reporter-brave'
+
+	// AWS SES v2
+	implementation platform('software.amazon.awssdk:bom:2.25.60')
+	implementation 'software.amazon.awssdk:ses'
+	implementation 'software.amazon.awssdk:sesv2'
 }
 
 tasks.named('test') {

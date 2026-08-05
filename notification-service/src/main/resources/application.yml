@@ -16,6 +16,14 @@ services:
   customer-service:
     url: http://localhost:8092
 
+# AWS Configuration
+aws:
+  region: ${AWS_REGION:us-east-1}
+  access-key-id: ${AWS_ACCESS_KEY_ID:}
+  secret-access-key: ${AWS_SECRET_ACCESS_KEY:}
+  ses:
+    from-email: ${AWS_SES_FROM_EMAIL:no-reply@yourdomain.com}
+
 management:
   tracing:
     sampling:
