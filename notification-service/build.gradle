@@ -36,6 +36,12 @@ dependencies {
 	implementation 'io.micrometer:micrometer-tracing-bridge-brave'
 	implementation 'io.zipkin.reporter2:zipkin-reporter-brave'
 
+	// Centralized Logging (Logstash)
+	implementation libs.logstash.logback
+
+	// .env file loader
+	implementation 'me.paulschwarz:spring-dotenv:4.0.0'
+
 	// AWS SES v2
 	implementation platform('software.amazon.awssdk:bom:2.25.60')
 	implementation 'software.amazon.awssdk:ses'
@@ -48,6 +54,18 @@ tasks.named('test') {
 
 tasks.named('bootRun') {
 	jvmArgs = ["-Xms128m", "-Xmx256m"]
+	// Auto-load .env file if it exists
+	def envFile = file(".env")
+	if (envFile.exists()) {
+		envFile.readLines().each { line ->
+			if (line && !line.startsWith('#')) {
+				def parts = line.split('=', 2)
+				if (parts.length == 2) {
+					environment(parts[0].trim(), parts[1].trim())
+				}
+			}
+		}
+	}
 }
 
 spotless {

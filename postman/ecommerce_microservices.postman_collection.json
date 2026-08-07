@@ -767,9 +767,218 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "👤 Customer Service",
+      "description": "Tests for Customer Service (port 8092). Run 'Register Customer for Testing' first to auto-populate {{test_customer_id}} used by the Notification Service tests.",
+      "item": [
+        {
+          "name": "Register Customer for Testing",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var ts = Date.now();",
+                  "pm.collectionVariables.set('rand_suffix', ts);",
+                  "console.log('🔧 Generated unique suffix: ' + ts);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.id) {",
+                  "    pm.collectionVariables.set('test_customer_id', jsonData.id);",
+                  "    console.log('✅ test_customer_id saved: ' + jsonData.id);",
+                  "}",
+                  "pm.test('Customer registered successfully', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Test\",\n  \"lastName\": \"User\",\n  \"email\": \"testuser_{{rand_suffix}}@example.com\",\n  \"username\": \"testuser_{{rand_suffix}}\",\n  \"password\": \"Password123!\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{customer_service_url}}/api/customers/register",
+              "host": ["{{customer_service_url}}"],
+              "path": ["api", "customers", "register"]
+            },
+            "description": "Registers a test customer with a unique timestamp-based username/email to avoid duplicate conflicts. Automatically saves the returned ID into {{test_customer_id}}. Run this before any notification tests."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Customer by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{customer_service_url}}/api/customers/{{test_customer_id}}",
+              "host": ["{{customer_service_url}}"],
+              "path": ["api", "customers", "{{test_customer_id}}"]
+            },
+            "description": "Fetch customer details by ID. Uses {{test_customer_id}} saved from the Register request."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🔔 Notification Service",
+      "description": "Tests for Notification Service (port 8093). Email sending is triggered via Kafka through the Order flow, or directly via the test endpoint.",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{notification_service_url}}/actuator/health",
+              "host": ["{{notification_service_url}}"],
+              "path": ["actuator", "health"]
+            },
+            "description": "Check if the Notification Service is up and running."
+          },
+          "response": []
+        },
+        {
+          "name": "Send Test Email (Direct REST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"test-order-001\",\n  \"customerId\": \"{{test_customer_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{notification_service_url}}/api/v1/notifications/send-email",
+              "host": ["{{notification_service_url}}"],
+              "path": ["api", "v1", "notifications", "send-email"]
+            },
+            "description": "Directly trigger an email notification. Requires a valid customerId (must exist in customer-service) and an orderId. The service will fetch the customer email and send via AWS SES."
+          },
+          "response": []
+        },
+        {
+          "name": "[Kafka Flow] Place Order → Triggers Email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.id) {",
+                  "    pm.collectionVariables.set('last_order_id', jsonData.id);",
+                  "    console.log('Order placed: ' + jsonData.id + ' - notification email should be sent via Kafka');",
+                  "}",
+                  "pm.test('Order placed successfully', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{test_customer_id}}\",\n  \"items\": [\n    {\n      \"productId\": \"1\",\n      \"quantity\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{order_service_url}}/api/v1/orders",
+              "host": ["{{order_service_url}}"],
+              "path": ["api", "v1", "orders"]
+            },
+            "description": "Place an order to trigger the full Kafka notification flow:\n1. Order Service publishes to 'notification-commands-topic'\n2. Notification Service consumes the event\n3. Fetches customer info from Customer Service\n4. Sends confirmation email via AWS SES\n\nCheck notification-service logs or Kibana for email delivery status."
+          },
+          "response": []
+        },
+        {
+          "name": "Check Notification Metrics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{notification_service_url}}/actuator/prometheus",
+              "host": ["{{notification_service_url}}"],
+              "path": ["actuator", "prometheus"]
+            },
+            "description": "Fetch Prometheus metrics from the Notification Service to monitor email send counts, JVM stats, and Kafka consumer lag."
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [
+    {
+      "key": "customer_service_url",
+      "value": "http://localhost:8092",
+      "type": "string"
+    },
+    {
+      "key": "test_customer_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "rand_suffix",
+      "value": "",
+      "type": "string"
+    },
     {
       "key": "product_service_url",
       "value": "http://localhost:8080",
@@ -791,12 +1000,22 @@
       "type": "string"
     },
     {
+      "key": "notification_service_url",
+      "value": "http://localhost:8093",
+      "type": "string"
+    },
+    {
       "key": "user_token",
       "value": "",
       "type": "string"
     },
     {
       "key": "admin_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "last_order_id",
       "value": "",
       "type": "string"
     }

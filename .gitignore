@@ -19,3 +19,8 @@ yarn-error.log*
 build/
 out/
 bin/
+
+# Environment variables (secrets)
+.env
+.env.*
+!.env.example

@@ -1,3 +1,10 @@
-{"id":"microservices-logs-view","type":"index-pattern","attributes":{"title":"*-logs-*","name":"📝 Centralized Microservice Logs","timeFieldName":"@timestamp"}}
+{"id":"microservices-logs-view","type":"index-pattern","attributes":{"title":"*-logs-*","name":"📝 All Services Logs","timeFieldName":"@timestamp"}}
+{"id":"api-gateway-logs-view","type":"index-pattern","attributes":{"title":"api-gateway-logs-*","name":"🌐 API Gateway Logs","timeFieldName":"@timestamp"}}
+{"id":"customer-service-logs-view","type":"index-pattern","attributes":{"title":"customer-service-logs-*","name":"👤 Customer Service Logs","timeFieldName":"@timestamp"}}
+{"id":"order-service-logs-view","type":"index-pattern","attributes":{"title":"order-service-logs-*","name":"🛒 Order Service Logs","timeFieldName":"@timestamp"}}
+{"id":"payment-service-logs-view","type":"index-pattern","attributes":{"title":"payment-service-logs-*","name":"💳 Payment Service Logs","timeFieldName":"@timestamp"}}
+{"id":"product-service-logs-view","type":"index-pattern","attributes":{"title":"product-service-logs-*","name":"📦 Product Service Logs","timeFieldName":"@timestamp"}}
+{"id":"inventory-service-logs-view","type":"index-pattern","attributes":{"title":"inventory-service-logs-*","name":"🏭 Inventory Service Logs","timeFieldName":"@timestamp"}}
+{"id":"notification-service-logs-view","type":"index-pattern","attributes":{"title":"notification-service-logs-*","name":"🔔 Notification Service Logs","timeFieldName":"@timestamp"}}
 {"id":"products-view","type":"index-pattern","attributes":{"title":"products*","name":"🛍️ Products Index"}}
 {"id":"categories-view","type":"index-pattern","attributes":{"title":"categories*","name":"📁 Categories Index"}}

@@ -172,6 +172,7 @@ services:
   # Logstash
   logstash:
     image: docker.elastic.co/logstash/logstash:8.10.2
+    restart: unless-stopped
     ports:
       - '5005:5005'
       - '9600:9600'
