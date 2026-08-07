@@ -27,18 +27,41 @@ spring:
           uri: lb://product-service
           predicates:
             - Path=/api/products/**, /api/categories/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: product-service-cb
+                fallbackUri: forward:/fallback/product-service
+
         - id: order-service
           uri: lb://order-service
           predicates:
             - Path=/api/orders/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: order-service-cb
+                fallbackUri: forward:/fallback/order-service
+
         - id: inventory-service
           uri: lb://inventory-service
           predicates:
             - Path=/api/inventory/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: inventory-service-cb
+                fallbackUri: forward:/fallback/inventory-service
+
         - id: customer-service
           uri: lb://customer-service
           predicates:
             - Path=/api/customers/**, /api/auth/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: customer-service-cb
+                fallbackUri: forward:/fallback/customer-service
 
 eureka:
   client:
@@ -46,6 +69,58 @@ eureka:
       defaultZone: http://localhost:8761/eureka/
   instance:
     prefer-ip-address: true
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        # Minimum number of calls before CB calculates failure rate
+        minimum-number-of-calls: 5
+        # % of failures to trip the circuit to OPEN
+        failure-rate-threshold: 50
+        # % of slow calls that trips the circuit to OPEN
+        slow-call-rate-threshold: 80
+        # Calls taking longer than this are counted as slow (seconds)
+        slow-call-duration-threshold: 3s
+        # How long the CB stays OPEN before moving to HALF-OPEN
+        wait-duration-in-open-state: 10s
+        # Number of calls allowed in HALF-OPEN state to test recovery
+        permitted-number-of-calls-in-half-open-state: 3
+        # Sliding window type: COUNT_BASED or TIME_BASED
+        sliding-window-type: COUNT_BASED
+        # Number of calls in the sliding window
+        sliding-window-size: 10
+        # Automatically transition from OPEN to HALF-OPEN after wait duration
+        automatic-transition-from-open-to-half-open-enabled: true
+        # Record these exceptions as failures
+        record-exceptions:
+          - java.io.IOException
+          - java.util.concurrent.TimeoutException
+          - org.springframework.cloud.gateway.support.NotFoundException
+    instances:
+      product-service-cb:
+        base-config: default
+      order-service-cb:
+        base-config: default
+      inventory-service-cb:
+        base-config: default
+      customer-service-cb:
+        base-config: default
+
+  timelimiter:
+    configs:
+      default:
+        # Cancel the request if the downstream takes longer than this
+        timeout-duration: 3s
+    instances:
+      product-service-cb:
+        base-config: default
+      order-service-cb:
+        base-config: default
+      inventory-service-cb:
+        base-config: default
+      customer-service-cb:
+        base-config: default
 
 management:
   tracing:
@@ -57,7 +132,10 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,prometheus
+        include: health,info,prometheus,circuitbreakers
+  health:
+    circuitbreakers:
+      enabled: true
   metrics:
     tags:
       application: ${spring.application.name}
